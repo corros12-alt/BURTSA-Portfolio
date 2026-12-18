@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import vm from 'node:vm';
+const require=createRequire(import.meta.url);
+const M=require('../web/model.js');globalThis.Burtsa=M;
+globalThis.Market=require('../web/market.js');const G=require('../web/google.js');
+const code=await readFile(new URL('../dist/server/index.js',import.meta.url),'utf8');
+const Worker=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))).default;
+const endpoint='https://script.google.com/macros/s/fixture_12345/exec',token='a'.repeat(64),ts='2026-12-15T13:05:00.000Z';
+const req=(b,origin='https://burtsa.example')=>new Request('https://burtsa.example/api/market/google',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(b)});
+let calls=[];
+globalThis.fetch=async (u,o)=>{calls.push([String(u),o]);if(calls.length===1)return new Response(null,{status:302,headers:{Location:'https://script.googleusercontent.com/macros/echo?fixture=1'}});return new Response(JSON.stringify({quotes:[{symbol:'BME:BBVA',price:12.25,currency:'EUR',tradeTime:ts,delay:15},{symbol:'NASDAQ:AAPL',price:null,currency:'USD',tradeTime:null,delay:null},{symbol:'TEST:DUP',price:1,currency:'EUR'},{symbol:'TEST:DUP',price:2,currency:'EUR'},{symbol:'bad',price:4,currency:'EUR'}]}));};
+let r=await Worker.fetch(req({endpoint,token}));assert.equal(r.status,200);let out=await r.json();assert.equal(out.quotes.length,2);assert.equal(out.quotes[1].price,null);assert.equal(out.quotes[0].tradeTime,ts);assert.equal(out.quotes[0].delay,15);assert.equal(JSON.parse(calls[0][1].body).token,token);assert.equal(calls[1][1].method,'GET');assert.equal(calls[1][1].body,undefined);
+let q=await G.convert(out.quotes[0],out.retrievedAt);assert.equal(q.price,12.25);assert.equal(q.source,'Google Finance');assert.equal(q.tradeTime,ts);assert.equal(q.delay,15);let data=M.demo();data.quotes['BBVA.MC']=q;data.googleLinks={'BBVA.MC':'BME:BBVA'};let restored=M.normalize(data);assert.equal(restored.quotes['BBVA.MC'].tradeTime,ts);assert.equal(restored.googleLinks['BBVA.MC'],'BME:BBVA');assert.equal(G.link({ticker:'VWCE.DE'},M.empty()),'ETR:VWCE');assert.equal(G.link({ticker:'AAPL.US'},M.empty()),'');assert.ok(G.table(['BME:BBVA']).includes('GOOGLEFINANCE(A2;"price")'));assert.ok(G.table(['BME:BBVA']).includes('tradetime'));assert.ok(G.table(['BME:BBVA']).includes('datadelay'));assert.throws(()=>G.script('bad'));
+const script=G.script(token);let outputs=[];const fakeSheet={getLastRow:()=>3,getRange:()=>({getValues:()=>[['BME:BBVA',12.25,'EUR',new Date(ts),15],['NASDAQ:AAPL','#N/A','USD','',null]]})};const context={Date,ContentService:{MimeType:{JSON:'json'},createTextOutput(v){outputs.push(JSON.parse(v));return {setMimeType(){return this;}};}},PropertiesService:{getScriptProperties:()=>({getProperty:()=> 'sheet_id'})},SpreadsheetApp:{openById:id=>{assert.equal(id,'sheet_id');return {getSheetByName:n=>{assert.equal(n,'BURTSA_COTIZACIONES');return fakeSheet;}};}}};vm.runInNewContext(script,context);context.doPost({postData:{contents:JSON.stringify({token})}});assert.equal(outputs[0].quotes[0].tradeTime,ts);assert.equal(outputs[0].quotes[1].price,null);context.doPost({postData:{contents:JSON.stringify({token:'wrong'})}});assert.ok(outputs[1].error);
+const before=calls.length;r=await Worker.fetch(req({endpoint:'https://evil.example/exec',token}));assert.equal(r.status,400);assert.equal(calls.length,before);r=await Worker.fetch(req({endpoint,token},'https://evil.example'));assert.equal(r.status,403);globalThis.fetch=async()=>new Response(null,{status:302,headers:{Location:'https://evil.example/steal'}});r=await Worker.fetch(req({endpoint,token}));assert.equal(r.status,502);globalThis.fetch=async()=>new Response(JSON.stringify({error:'Access denied'}));r=await Worker.fetch(req({endpoint,token}));assert.equal(r.status,403);
+console.log('Google connection, quote metadata, redirect safety, Apps Script fixture, and backup tests passed.');
+assert.throws(()=>G.normalizeResponse({error:'Acceso denegado'}),/clave privada/);
+const direct=G.normalizeResponse({quotes:[{symbol:'BME:BBVA',price:12.25,currency:'EUR',tradeTime:ts,delay:15},{symbol:'X:Y',price:1,currency:'EUR'},{symbol:'X:Y',price:2,currency:'EUR'}]});
+assert.equal(direct.via,'conexión directa');assert.equal(direct.quotes.length,1);assert.equal(direct.quotes[0].price,12.25);
+let directOptions;globalThis.fetch=async (u,o)=>{directOptions=o;return new Response(JSON.stringify({quotes:[{symbol:'BME:BBVA',price:12.25,currency:'EUR',tradeTime:ts,delay:15}]}));};assert.equal((await G.direct(endpoint,token)).quotes.length,1);assert.equal(directOptions.credentials,'omit');assert.equal(directOptions.headers['Content-Type'],'text/plain;charset=UTF-8');assert.equal(JSON.parse(directOptions.body).token,token);
+globalThis.fetch=async()=>{throw new TypeError('fixture connection error');};const bad=await Worker.fetch(req({endpoint,token}));assert.equal(bad.status,502);assert.equal((await bad.json()).code,'GOOGLE_NETWORK');
+console.log('Direct connection, sanitized response, precise errors and fallback network error verified.');
+
+// An expired session must never create a new password for an existing endpoint.
+const storage=()=>{const v=new Map();return {getItem:k=>v.get(k)||null,setItem:(k,x)=>v.set(k,String(x)),removeItem:k=>v.delete(k)}};
+globalThis.localStorage=storage();globalThis.sessionStorage=storage();
+let generated=0;const gen=()=>{generated++;return 'c'.repeat(64);};
+assert.equal(G.draftToken(endpoint,'','b'.repeat(64),gen),'');assert.equal(generated,0);
+assert.equal(G.draftToken('', '', '',gen),'c'.repeat(64));assert.equal(generated,1);
+G.save({endpoint,auto:true,remember:false});assert.equal(G.connectionState(),'missing');
+G.saveToken(token,false);assert.equal(G.connectionState(),'configured');G.save({...G.settings(),authRejected:true});assert.equal(G.connectionState(),'rejected');
+G.save({...G.settings(),authRejected:false});assert.equal(G.connectionState(),'configured');
+let candidate='b'.repeat(64);
+globalThis.fetch=async (u,o)=>{assert.equal(JSON.parse(o.body).token,candidate);return new Response(JSON.stringify({error:'Acceso denegado'}));};
+await assert.rejects(G.fetchQuotes(['BME:BBVA'],{endpoint,token:candidate}),e=>e.code==='GOOGLE_AUTH');
+assert.equal(G.token(),token); // failed test does not write or rotate stored key
+globalThis.fetch=async (u,o)=>{if(String(u)===endpoint)throw new TypeError('CORS fixture');return new Response(JSON.stringify({error:'La clave privada de BURTSA no coincide con BURTSA_TOKEN del código de Apps Script.',code:'GOOGLE_AUTH'}),{status:403});};
+await assert.rejects(G.fetchQuotes(['BME:BBVA'],{endpoint,token:candidate}),e=>e.code==='GOOGLE_AUTH');
+globalThis.fetch=async()=>new Response(JSON.stringify({error:'Acceso denegado'}));r=await Worker.fetch(req({endpoint,token}));assert.equal(r.status,403);assert.equal((await r.json()).code,'GOOGLE_AUTH');
+G.saveToken(token,true);assert.equal(G.token(),token);globalThis.sessionStorage=storage();assert.equal(G.token(),token);G.saveToken(token,false);globalThis.sessionStorage=storage();assert.equal(G.token(),'');assert.equal(G.connectionState(),'missing');
+console.log('Existing key recovery, session expiry, explicit test candidate, and both authentication error paths verified.');

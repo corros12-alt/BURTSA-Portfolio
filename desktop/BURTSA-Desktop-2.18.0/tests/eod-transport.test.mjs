@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const require=createRequire(import.meta.url);
+const M=globalThis.Burtsa=require('../web/model.js');
+const Market=globalThis.Market=require('../web/market.js');
+globalThis.Catalog=require('../web/catalog.js');
+const G=globalThis.GoogleQuotes=require('../web/google.js');
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};};
+globalThis.localStorage=storage();globalThis.sessionStorage=storage();
+const gold={ticker:'PPFB.DE',name:'iShares Physical Gold ETC',isin:'IE00B4ND3602',type:'ETC'},day=M.dateToday();
+const raw=[{Code:'PPFB',Exchange:'XETRA',Name:'iShares Physical Gold ETC EUR',Type:'ETF',ISIN:gold.isin,Currency:'EUR',previousClose:66.58,previousCloseDate:day}];
+const key='private-test-key';Market.saveSettings({fallback:true,budget:20});Market.saveKey(key,false);
+let attempts=[];
+globalThis.fetch=async (u,o)=>{
+ attempts.push(u);
+ if(u==='/api/market/eod-close')return new Response(JSON.stringify({error:'No se pudo conectar',code:'EODHD_NETWORK'}),{status:502});
+ const x=new URL(u);assert.equal(x.origin,'https://eodhd.com');assert.equal(x.pathname,'/api/eod/PPFB.XETRA');assert.equal(x.searchParams.get('api_token'),key);assert.equal(x.searchParams.get('period'),'d');
+ assert.equal(o.credentials,'omit');assert.equal(o.redirect,'error');assert.equal(o.referrerPolicy,'no-referrer');return new Response(JSON.stringify([{date:day,close:66.58,adjusted_close:55}]));
+};
+let q=await Market.fallback(gold,M.empty());assert.equal(q.price,66.58);assert.equal(attempts.length,2);
+let t=await Market.testConnection();assert.equal(t.transport,'conexión directa');assert.equal(t.price,66.58);
+attempts=[];globalThis.fetch=async u=>{attempts.push(u);return new Response(JSON.stringify({error:'Clave no válida'}),{status:403});};
+await assert.rejects(Market.fallback(gold,M.empty()),/Clave no válida/);assert.equal(attempts.length,1);
+globalThis.fetch=async u=>{if(u==='/api/market/eod-close')return new Response(JSON.stringify({error:'Sin red',code:'EODHD_NETWORK'}),{status:502});throw TypeError('network');};
+await assert.rejects(Market.testConnection(),/ni desde BURTSA ni desde el navegador/);
+// Explicit personal Google route: key and symbol sent in POST; no worker request, no portfolio.
+const endpoint='https://script.google.com/macros/s/ABCDEF123456/exec',token='a'.repeat(64);
+G.save({endpoint});G.saveToken(token,false);Market.saveSettings({fallback:true,googleRelay:true,budget:20});
+globalThis.fetch=async(u,o)=>{assert.equal(u,endpoint);const body=JSON.parse(o.body);assert.deepEqual(body,{action:'eodhd',token,key,kind:'close',symbol:'PPFB.XETRA'});return new Response(JSON.stringify({eodhd:true,status:200,payload:[{date:day,close:66.58}]}));};
+t=await Market.testConnection();assert.equal(t.transport,'tu Apps Script');assert.equal(t.price,66.58);
+globalThis.fetch=async()=>new Response(JSON.stringify({quotes:[],syncVersion:2}));
+await assert.rejects(Market.testConnection(),/código V2.2/);
+// Generated Apps Script validates its secret and uses only the fixed provider.
+let called=0;
+const ctx=vm.createContext({ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType(){return JSON.parse(s);}})},UrlFetchApp:{fetch(u,o){called++;const x=new URL(u);assert.equal(x.origin,'https://eodhd.com');assert.equal(x.pathname,'/api/search/'+gold.isin);assert.equal(x.searchParams.get('api_token'),key);assert.equal(o.followRedirects,false);return {getResponseCode:()=>200,getContentText:()=>JSON.stringify(raw)};}}});
+vm.runInContext(G.script(token),ctx);const invoke=b=>ctx.doPost({postData:{contents:JSON.stringify(b)}});
+assert.equal(invoke({action:'eodhd',token:'bad',key,kind:'search',query:gold.isin,exchange:'XETRA'}).error,'Acceso denegado');assert.equal(called,0);
+assert.equal(invoke({action:'eodhd',token,key,kind:'search',query:gold.isin,exchange:'XETRA'}).status,200);assert.equal(called,1);
+assert.equal(invoke({action:'eodhd',token,key,kind:'close',symbol:'https://evil.com'}).status,400);assert.equal(called,1);
+const src=await readFile(new URL('../dist/server/index.js',import.meta.url),'utf8'),Worker=(await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'))).default;
+globalThis.fetch=async()=>{throw TypeError('failed')};
+const r=await Worker.fetch(new Request('https://burtsa.example/api/market/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,query:gold.isin,exchange:'XETRA'})}));assert.equal(r.status,502);assert.equal((await r.json()).code,'EODHD_NETWORK');
+console.log('EODHD transport diagnostics, direct exact listing, provider denial stops retries, opt-in personal relay and script isolation passed.');

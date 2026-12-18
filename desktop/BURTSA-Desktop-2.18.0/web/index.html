@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101722"><title>BURTSA Portfolio — Escritorio V2.18.0</title><link rel="icon" href="/icon.ico?v=2.18.0"><link rel="stylesheet" href="style.css?v=2.18.0">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><img class="brand-logo" src="logo-burtsa.png?v=2.18.0" alt="BURTSA Portfolio" width="1230" height="334"></div>
+  <div class="side-label">GESTIÓN DE CARTERA</div>
+  <nav aria-label="Menú principal">
+    <button class="nav active" data-view="dashboard"><span class="nav-icon">▦</span> Panel principal</button>
+    <button class="nav" data-view="portfolio"><span class="nav-icon">◫</span> Mi cartera</button>
+    <button class="nav" data-view="returns"><span class="nav-icon">↗</span> Rentabilidad</button>
+    <button class="nav" data-view="evolution"><span class="nav-icon">⌁</span> Evolución</button>
+    <button class="nav" data-view="alerts"><span class="nav-icon">◉</span> Alertas</button>
+    <button class="nav" data-view="watchlist"><span class="nav-icon">◎</span> Seguimiento</button>
+    <button class="nav" data-view="operations"><span class="nav-icon">≡</span> Operaciones</button>
+    <button class="nav" data-view="dividends"><span class="nav-icon">€</span> Dividendos</button>
+    <button class="nav" data-view="markets"><span class="nav-icon">⌕</span> Buscar valores</button>
+    <button class="nav" data-view="quotes"><span class="nav-icon">⌁</span> Cotizaciones</button>
+    <button class="nav" data-view="reports"><span class="nav-icon">▤</span> Informes</button>
+  </nav>
+  <div class="side-label secondary">PREFERENCIAS</div>
+  <nav aria-label="Preferencias"><button class="nav" data-view="settings"><span class="nav-icon">⚙</span> Configuración</button></nav>
+  <div class="sidebar-bottom"><div class="version"><span class="version-dot"></span><div><b>Versión 2.18.0</b><span>Windows · almacenamiento local</span></div></div><button id="updateOpen" class="button ghost small update-open" type="button">Buscar actualizaciones</button><div class="side-foot">BURTSA Portfolio · V2.18.0</div></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><div class="breadcrumb"><button class="icon-btn menu-btn" id="menuToggle" aria-label="Abrir menú">☰</button><span>Mi espacio</span><span class="sep">/</span><strong id="breadcrumb">Panel principal</strong></div><div class="top-actions"><span class="manual-status" id="marketStatus"><span class="tiny-dot"></span> Cotizaciones manuales</span><button class="button primary small" id="newBuy">＋ Nueva compra</button></div></header>
+<main id="main" tabindex="-1">
+  <div id="updateBanner" class="update-banner" role="status" hidden><strong id="updateBannerText"></strong><div class="update-actions"><button class="button primary small" id="updateBannerOpen">Ver actualización</button><button class="button ghost small" id="updateLater">Ahora no</button></div></div>
+  <div id="modeBanner" class="mode-banner"></div>
+  <div id="driveGate" class="drive-gate" role="status" aria-live="polite"></div>
+  <section id="dashboard" class="view"></section>
+  <section id="portfolio" class="view" hidden></section>
+  <section id="returns" class="view" hidden></section>
+  <section id="evolution" class="view" hidden></section>
+  <section id="alerts" class="view" hidden></section>
+  <section id="watchlist" class="view" hidden></section>
+  <section id="operations" class="view" hidden></section>
+  <section id="dividends" class="view" hidden></section>
+  <section id="markets" class="view" hidden></section>
+  <section id="quotes" class="view" hidden></section>
+  <section id="reports" class="view" hidden></section>
+  <section id="settings" class="view" hidden></section>
+</main>
+</div></div>
+<dialog id="updateDialog" aria-labelledby="updateTitle"><div class="modal-head"><h2 id="updateTitle">Actualizaciones de BURTSA</h2><button class="icon-btn" type="button" id="updateClose" aria-label="Cerrar">×</button></div><div class="update-dialog-body"><p>Versión instalada: <b id="updateInstalled"></b></p><label class="update-beta"><input type="checkbox" id="updateBeta"> Incluir versiones beta</label><p id="updateStatus" role="status" aria-live="polite"></p><button class="button ghost" type="button" id="updateCheck">Buscar actualizaciones</button><div id="updateMessage" role="status" aria-live="polite"></div><div id="updateDetails"></div></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button class="icon-btn" type="button" id="closeModal" aria-label="Cerrar">×</button></div><div id="modalBody"></div></dialog>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="modal-head"><h2 id="confirmTitle">Confirmar acción</h2><button class="icon-btn" id="cancelConfirmX" aria-label="Cerrar">×</button></div><p id="confirmText" class="muted"></p><div class="modal-actions"><button class="button ghost" id="cancelConfirm">Cancelar</button><button class="button danger" id="acceptConfirm">Confirmar</button></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="restoreBackupFile" accept="application/json,.json" hidden>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script src="desktop-bridge.js?v=2.18.0"></script><script src="model.js?v=2.18.0"></script><script src="market.js?v=2.18.0"></script><script src="market-ui.js?v=2.18.0"></script><script src="catalog.js?v=2.18.0"></script><script src="google.js?v=2.18.0"></script><script src="google-ui.js?v=2.18.0"></script><script src="catalog-ui.js?v=2.18.0"></script><script src="fx-ui.js?v=2.18.0"></script><script src="sales-ui.js?v=2.18.0"></script><script src="fiscal.js?v=2.18.0"></script><script src="import.js?v=2.18.0"></script><script src="dividend-auto.js?v=2.18.0"></script><script src="extras-ui.js?v=2.18.0"></script><script src="backup.js?v=2.18.0"></script><script src="backup-ui.js?v=2.18.0"></script><script src="alerts-ui.js?v=2.18.0"></script><script src="splits-ui.js?v=2.18.0"></script><script src="returns.js?v=2.18.0"></script><script src="returns-ui.js?v=2.18.0"></script><script src="simulator.js?v=2.18.0"></script><script src="simulator-ui.js?v=2.18.0"></script><script src="updates.js?v=2.18.0"></script><script src="updates-ui.js?v=2.18.0"></script><script src="app.js?v=2.18.0"></script>
+</body></html>
