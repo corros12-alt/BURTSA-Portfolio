@@ -1,0 +1,59 @@
+{
+  "name": "burtsa-portfolio",
+  "productName": "BURTSA Portfolio",
+  "version": "3.0.2",
+  "description": "Gestión local de cartera de inversiones",
+  "author": "BURTSA Portfolio",
+  "license": "GPL-3.0-only",
+  "main": "src/main.cjs",
+  "scripts": {
+    "prepare-app": "node tools/prepare.cjs",
+    "start": "npm run prepare-app && electron .",
+    "test": "node tools/test.cjs",
+    "dist": "npm run prepare-app && electron-builder --win --x64 --dir --publish never && node tools/package-win.cjs && node tools/release.cjs",
+    "dist:builder": "npm run prepare-app && electron-builder --win --x64 --publish never && node tools/release.cjs"
+  },
+  "devDependencies": {
+    "7zip-bin": "5.2.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "org.burtsa.portfolio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/main.cjs",
+      "src/preload.cjs",
+      "src/storage.cjs",
+      "src/relay.cjs",
+      "web/**",
+      "package.json",
+      "LICENSE"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "web/icon.ico",
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "executableName": "BURTSA",
+      "signExecutable": false
+    },
+    "nsis": {
+      "artifactName": "BURTSA-Setup-${version}-Windows-x64.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "BURTSA Portfolio",
+      "installerIcon": "web/icon.ico",
+      "uninstallerIcon": "web/icon.ico"
+    },
+    "artifactName": "BURTSA-Portable-${version}-Windows-x64.${ext}",
+    "compression": "normal"
+  }
+}

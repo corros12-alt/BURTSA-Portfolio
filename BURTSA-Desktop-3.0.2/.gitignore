@@ -1,0 +1,17 @@
+build/
+dist/
+output/
+__pycache__/
+.env
+.env.*
+*.key
+*.pem
+cartera.json
+*backup*.json
+*copias*.json
+
+cartera-preactualizacion*
+cartera.tmp
+
+node_modules/
+release/
