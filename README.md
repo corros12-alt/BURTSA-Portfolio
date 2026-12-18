@@ -63,4 +63,4 @@ Se generan los archivos de ejecución en `dist/`, que se excluyen del control de
 
 No subas claves API, contraseñas, URL privadas, extractos de tu intermediario ni datos reales. El archivo `.gitignore` es una ayuda, no sustituye la revisión de los archivos antes de publicar. Puedes utilizar Issues para documentar errores sin datos personales.
 
-**Licencia:** pendiente de elección por el titular del proyecto. Este paquete no incorpora una licencia de código abierto ni concede permisos adicionales. Antes de publicar el código para que terceros lo reutilicen, el titular debe elegir y añadir una licencia adecuada.
+**Licencia:** este proyecto se distribuye bajo la licencia GNU General Public License v3.0 (GPL-3.0). Consulta el archivo [LICENSE](LICENSE).
