@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+const require=createRequire(import.meta.url),M=require('../web/model.js'),R=require('../web/returns.js');
+const d=M.empty(),day=M.dateToday(),buy=(id,ticker,date,qty,price,fee=0,fx=null)=>M.validatePurchase({id,ticker,name:ticker,type:'Acción',isin:'',broker:'',date,qty,price,fee,fx}),sale=(id,ticker,date,qty,gross,fee=0)=>M.validateSale({id,ticker,date,qty,gross,fee,broker:''}),div=(id,ticker,date,gross,domestic=0,foreign=0,fee=0)=>M.validateDividend({id,ticker,name:ticker,date,gross,domestic,foreign,fee});
+d.purchases=[buy('a','AAA','2023-01-01',100,10,5),buy('b','AAA','2024-01-01',50,12,5),buy('c','CLOSED','2023-01-01',10,10,2),buy('d','FX','2024-01-01',10,80,2,M.operationAmount(100,'USD',.8,'2024-01-01').fx),buy('e','SPLIT','2023-01-01',103,10)];
+d.sales=[sale('s','AAA','2024-02-01',80,1200,4),sale('t','CLOSED','2023-07-01',10,90,3)];
+d.dividends=[div('v','AAA','2024-03-01',100,19,10,1),div('w','CLOSED','2024-05-01',10,1,1),div('z','DIVONLY','2024-05-01',5,1)];
+d.dividendEvents=[M.validateDividendEvent({ticker:'AAA',symbol:'AAA',exDate:'2024-07-01',paymentDate:'2024-08-01',currency:'EUR',perShare:1})];
+d.splits=[M.validateSplit({id:'rs',ticker:'SPLIT',date:'2024-04-01',newShares:1,oldShares:10,cashQty:.3,cashNet:36,cashDate:'2024-06-01'})];
+M.recordQuote(d,'AAA',{price:14,date:day});M.recordQuote(d,'SPLIT',{price:100,date:day});
+M.recordQuote(d,'FX',{price:null,marketPrice:120,currency:'USD',source:'Google Finance',date:day,fetchedAt:day+'T10:00:00Z'});
+const data=M.normalize(d),original=JSON.stringify(data),r=R.report(M,data),a=r.rows.find(x=>x.ticker==='AAA'),c=r.rows.find(x=>x.ticker==='CLOSED'),f=r.rows.find(x=>x.ticker==='FX'),s=r.rows.find(x=>x.ticker==='SPLIT'),v=r.rows.find(x=>x.ticker==='DIVONLY');
+assert.equal(r.rows.length,5);assert.equal(a.invested,1610);assert.equal(a.realized,392);assert.equal(a.remainingCost,806);assert.equal(a.latent,174);assert.equal(a.dividend,70);assert.equal(a.total,636);assert.equal(a.fees,15);assert.equal(a.pct,636/1610*100);
+assert.equal(c.state,'closed');assert.equal(c.realized,-15);assert.equal(c.latent,0);assert.equal(c.total,-7);
+assert.equal(f.latent,null);assert.equal(f.total,null);assert.equal(f.pct,null);assert.equal(f.position.local.currency,'USD');assert.ok(f.position.local.gain>0);
+assert.equal(s.realized,6);assert.equal(s.remainingCost,1000);assert.equal(s.total,6);assert.equal(s.qty,10);
+assert.equal(v.state,'dividendOnly');assert.equal(v.total,4);assert.equal(v.pct,null);
+const summary=R.summary(M,r.rows,true);assert.equal(summary.missing,1);assert.equal(summary.total,null);assert.equal(summary.known,639);assert.equal(summary.pct,null);
+const period=R.report(M,data,{from:'2024-01-01',to:'2024-12-31'}),pa=period.rows.find(x=>x.ticker==='AAA'),pc=period.rows.find(x=>x.ticker==='CLOSED');
+assert.equal(pa.beginQty,100);assert.equal(pa.qty,70);assert.equal(pa.invested,605);assert.equal(pa.realized,392);assert.equal(pa.dividend,70);assert.equal(pa.latent,null);assert.equal(pa.total,462);assert.equal(pa.pct,null);assert.equal(pc.state,'closed');assert.equal(pc.total,8);
+const early=R.report(M,data,{from:'2024-04-01',to:'2024-05-01'}).rows.find(x=>x.ticker==='SPLIT');assert.equal(early.qty,10.3);assert.equal(early.remainingCost,1030);assert.equal(early.realized,0);
+const before=R.report(M,data,{from:'2023-01-01',to:'2023-12-31'});assert.equal(before.rows.find(x=>x.ticker==='AAA').qty,100);assert.equal(before.rows.find(x=>x.ticker==='CLOSED').total,-15);assert.ok(!before.rows.some(x=>x.ticker==='FX'));
+const byYear=R.years(M,a);assert.equal(byYear.length,2);assert.equal(byYear[1].result,462);
+assert.equal(JSON.stringify(data),original);assert.throws(()=>R.report(M,data,{from:'2024-12-31',to:'2024-01-01'}),/intervalo/);
+const src=await readFile(new URL('../dist/server/index.js',import.meta.url),'utf8'),W=(await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'))).default;
+for(const path of ['/returns.js','/returns-ui.js','/']){const res=await W.fetch(new Request('https://burtsa.example'+path));assert.equal(res.status,200);assert.match(await res.text(),path==='/'?/data-view="returns"/:path==='/returns.js'?/function report/:/function renderReturns/);}
+console.log('Returns: FIFO, partial sales, closed assets, confirmed dividends, commissions, FX missing, historical range, split cash, no mutation and assets passed.');
+
+// Foreign local-currency profit must remain visible without an exchange rate,
+// but must never contribute to EUR economic or fiscal totals.
+assert.equal(f.native.currency,'USD');assert.equal(f.native.price,120);assert.equal(f.native.avg,100.25);assert.equal(f.native.gain,197.5);assert.ok(f.native.pct>0);assert.equal(f.native.date,day);
+assert.deepEqual(R.returnSignal(f),{value:197.5,currency:'USD',scope:'latent'});
+const loss=M.normalize(data);M.recordQuote(loss,'FX',{price:null,marketPrice:80,currency:'USD',source:'Google Finance',date:day,fetchedAt:day+'T11:00:00Z'});
+const lf=R.report(M,loss).rows.find(x=>x.ticker==='FX');assert.equal(lf.native.gain,-202.5);assert.equal(lf.native.status,'negative');assert.equal(lf.total,null);assert.deepEqual(R.returnSignal(lf),{value:-202.5,currency:'USD',scope:'latent'});
+assert.equal(R.summary(M,R.report(M,loss).rows,true).known,summary.known);
+const converted=M.normalize(data);
+M.recordQuote(converted,'FX',{price:60,marketPrice:120,currency:'USD',source:'Google Finance',date:day,fetchedAt:day+'T12:00:00Z',fxRate:.5,fxDate:day});
+const cf=R.report(M,converted).rows.find(x=>x.ticker==='FX');assert.equal(cf.native.gain,197.5);assert.equal(cf.latent,-202);assert.equal(cf.total,-202);assert.deepEqual(R.returnSignal(cf),{value:-202,currency:'EUR',scope:'total'});
+const legacy=M.empty();legacy.purchases=[buy('legacy','LEG','2024-01-01',10,80)];M.recordQuote(legacy,'LEG',{price:null,marketPrice:120,currency:'USD',source:'Google Finance',date:day,fetchedAt:day+'T10:00:00Z'});
+const leg=R.report(M,M.normalize(legacy)).rows[0];assert.equal(leg.native.price,120);assert.equal(leg.native.avg,null);assert.equal(leg.native.gain,null);assert.equal(leg.native.reason,'missingCost');assert.equal(R.returnSignal(leg).scope,'unknown');
+assert.equal(period.rows.find(x=>x.ticker==='FX').native,null);
+const uk=M.empty();uk.purchases=[buy('uk','UK','2024-01-01',10,11,0,M.operationAmount(10,'GBP',1.1,'2024-01-01').fx)];M.recordQuote(uk,'UK',{price:null,marketPrice:1200,currency:'GBX',source:'Google Finance',date:day,fetchedAt:day+'T10:00:00Z'});
+const gb=R.report(M,M.normalize(uk)).rows[0];assert.equal(gb.native.currency,'GBX');assert.equal(gb.native.avg,1000);assert.equal(gb.native.gain,2000);assert.equal(gb.native.pct,20);
+const vm=await import('node:vm');let csvRows;
+const ctx=vm.default.createContext({M,BurtsaReturns:R,statusLabel:{positive:'Beneficio',negative:'Pérdida',neutral:'Equilibrio',unknown:'Sin valoración'},esc:String,signed:v=>v==null?'—':String(v)+' EUR',localSigned:(v,c)=>v==null?'—':String(v)+' '+c,localMoney:(v,c)=>v==null?'—':String(v)+' '+c,percent:v=>v==null?'—':v.toFixed(2)+' %',date:v=>v??'—',csvNum:v=>v==null?'':String(v),state:{mode:'demo'},csv:(_n,rows)=>csvRows=rows,f,lf,cf,leg,r});
+vm.default.runInContext(await readFile(new URL('../web/returns-ui.js',import.meta.url),'utf8'),ctx);
+assert.match(vm.default.runInContext('returnsLatentCell(f)',ctx),/197\.5 USD/);assert.match(vm.default.runInContext('returnsLatentCell(f)',ctx),/120 USD/);assert.match(vm.default.runInContext('returnsSignal(f)',ctx),/status-light positive/);
+assert.match(vm.default.runInContext('returnsSignal(lf)',ctx),/status-light negative/);assert.match(vm.default.runInContext('returnsPctCell(lf)',ctx),/Latente USD/);assert.match(vm.default.runInContext('returnsLatentCell(cf)',ctx),/197\.5 USD/);assert.match(vm.default.runInContext('returnsSignal(cf)',ctx),/status-light negative/);assert.match(vm.default.runInContext('returnsLatentCell(leg)',ctx),/Falta precio original de compra/);
+vm.default.runInContext("returnsReport=r;returnsAction('returnsExport')",ctx);
+assert.ok(csvRows.every(row=>row.length===csvRows[0].length));const cols=csvRows[0],fxrow=csvRows.find(row=>row[2]==='FX');assert.equal(fxrow[cols.indexOf('Total EUR')],'');assert.equal(fxrow[cols.indexOf('Resultado latente en divisa')],'197.5');
+console.log('Native profit/loss, independent EUR totals, signal, mixed GBP/GBX, missing local cost, historical scope, UI and CSV passed.');

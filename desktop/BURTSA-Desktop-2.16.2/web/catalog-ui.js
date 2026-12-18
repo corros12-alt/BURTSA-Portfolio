@@ -1,0 +1,29 @@
+/* Select a concrete listing by name, never silently select an ambiguous exchange. */
+function catalogueMarketOptions(selected=''){return '<option value="">Todas las bolsas</option>'+Catalog.marketOptions().map(x=>`<option value="${esc(x.value)}" ${selected===x.value?'selected':''}>${esc(x.label)}</option>`).join('');}
+function catalogueTypeOptions(selected=''){return Catalog.typeOptions().map(x=>`<option value="${esc(x.value)}" ${selected===x.value?'selected':''}>${esc(x.label)}</option>`).join('');}
+function pickerMarkup(id,placeholder='Ej. oro, café, BBVA o ISIN'){
+ return `<div class="listing-picker" id="${id}"><label class="listing-label">Buscar valor</label><label class="listing-market-label">Bolsa<select aria-label="Filtrar por bolsa" class="listing-market">${catalogueMarketOptions()}</select></label><label class="listing-market-label">Tipo de activo<select aria-label="Filtrar por tipo de activo" class="listing-type">${catalogueTypeOptions()}</select></label><div class="listing-search"><input type="search" aria-label="Buscar valor por nombre" placeholder="${esc(placeholder)}" maxlength="100" autocomplete="off"><button type="button" class="button ghost small listing-more">Buscar en más mercados</button></div><div class="listing-help" role="status">Escribe el nombre y elige su mercado en los resultados.</div><div class="listing-results" role="list"></div></div>`;
+}
+function connectPicker(id,initial,onPick){
+ const el=document.getElementById(id);if(!el)return;
+ const input=el.querySelector('input'),market=el.querySelector('.listing-market'),type=el.querySelector('.listing-type'),more=el.querySelector('.listing-more'),help=el.querySelector('.listing-help'),results=el.querySelector('.listing-results');
+ let choices=[],seq=0,timer;
+ function local(q){
+  const found=new Map();
+  for(const p of [...allAssets(),...marketAssets().filter(x=>x.watchOnly)]){
+   const g=G.link(p,data());if(!g)continue;
+   const [ex,code]=g.split(':'),l=Catalog.listing(ex,code,p.name,p.isin,p.type,'','Mi cartera');if(!l||!Catalog.matchesMarket(l,market.value)||!Catalog.matchesType(l,type.value))continue;
+   if(!Catalog.matchesQuery({...l,aliases:Catalog.bySymbol(g)?.aliases||''},q))continue;
+   found.set(g,{...l,ticker:p.ticker,localTicker:p.ticker});
+  }
+  for(const l of Catalog.search(q,market.value,type.value))if(!found.has(Catalog.keyFor(l)))found.set(Catalog.keyFor(l),l);
+  return [...found.values()];
+ }
+ function show(rows,description){choices=rows;help.textContent=description;results.innerHTML=rows.length?rows.map((x,i)=>`<button type="button" class="listing-result" data-listing-index="${i}" role="listitem"><span><strong>${esc(x.name)}</strong><small>${esc(x.marketName)} · ${esc(x.type)}${x.currency?' · '+esc(x.currency):''}${!x.googleSymbol?' · EODHD / manual':''}</small></span><span class="listing-symbol">${esc(x.googleSymbol||x.ticker)}${x.isin?`<small>${esc(x.isin)}</small>`:''}</span></button>`).join(''):'<div class="listing-empty">No hay coincidencias en los resultados disponibles. Prueba otro término o el nombre completo.</div>';}
+ async function expand(q,req,force=false){if(req!==seq||!el.isConnected)return;more.disabled=true;help.textContent='Consultando '+(market.value?market.options[market.selectedIndex].text:'mercados internacionales')+'…';try{const remote=await Catalog.remote(q,{force,market:market.value});if(req!==seq||!el.isConnected)return;const found=new Map(local(q).map(x=>[Catalog.keyFor(x),x]));remote.filter(x=>Catalog.matchesType(x,type.value)).forEach(x=>{if(!found.has(Catalog.keyFor(x)))found.set(Catalog.keyFor(x),x);else if(x.isin&&!found.get(Catalog.keyFor(x)).isin)found.set(Catalog.keyFor(x),{...found.get(Catalog.keyFor(x)),isin:x.isin});});show([...found.values()],`${found.size} resultados disponibles. Elige la bolsa y divisa correctas.${remote.partial?' Algún directorio no respondió; puedes reintentar.':''}`);}catch(e){if(req===seq&&el.isConnected)show(local(q),e.message);}finally{if(req===seq)more.disabled=false;}}
+ function update(){clearTimeout(timer);const req=++seq,q=input.value.trim();more.disabled=false;if(q.length<2){if(!q&&type.value){const rows=local('');show(rows,rows.length+' resultados del catálogo integrado. Puedes acotar por nombre o ISIN.');}else{show([], 'Escribe al menos dos caracteres o elige un tipo de activo.');results.innerHTML='';}return;}const rows=local(q);show(rows,`${rows.length} coincidencia${rows.length===1?'':'s'} del catálogo integrado. ${q.length>=3?'Ampliando búsqueda…':'Elige el mercado correcto.'}`);if(q.length>=3)timer=setTimeout(()=>expand(q,req),650);}
+ input.value=initial||'';input.addEventListener('input',update);market.addEventListener('change',update);type.addEventListener('change',update);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();more.click();}});
+ more.onclick=()=>{clearTimeout(timer);const q=input.value.trim();if(q.length<2){help.textContent='Escribe al menos dos caracteres.';return;}expand(q,++seq,true);};
+ results.addEventListener('click',e=>{const b=e.target.closest('[data-listing-index]');if(!b)return;const x=choices[Number(b.dataset.listingIndex)];if(!x)return;if(id==='linkPicker'&&!x.googleSymbol){help.textContent='Este mercado no tiene cobertura publicada de Google Finance. Utiliza EODHD o introduce el precio manualmente.';return;}const same=[...allAssets(),...marketAssets().filter(x=>x.watchOnly)].find(p=>(x.googleSymbol?G.link(p,data())===x.googleSymbol:p.ticker===x.ticker)&&(!p.isin||!x.isin||p.isin===x.isin));const chosen={...x,type:same?.type||x.type,localTicker:same?.ticker||x.localTicker||x.ticker};clearTimeout(timer);seq++;more.disabled=false;input.value=x.name;results.replaceChildren();help.textContent='Seleccionado: '+x.name+' · '+x.marketName+' ('+(x.googleSymbol||x.ticker)+').'+(!x.googleSymbol?' Cotización mediante EODHD o manual.':'');onPick(chosen);});
+ if(initial)update();
+}
