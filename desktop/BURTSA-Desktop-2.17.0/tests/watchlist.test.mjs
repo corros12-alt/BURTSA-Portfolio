@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const require=createRequire(import.meta.url),M=require('../web/model.js'),B=require('../web/backup.js');
+const day=M.dateToday(),ticker='AAPL.US',iso=day+'T12:00:00Z';
+const w={name:'Apple',type:'Acción',isin:'US0378331005',marketName:'Nasdaq (EE. UU.)',currency:'USD'};
+const d=M.empty();d.alerts.push(M.validateAlert({id:'watch',ticker,currency:'USD',target:100,direction:'below',watch:w}));d.googleLinks[ticker]='NASDAQ:AAPL';
+assert.equal(M.positions(d).length,0);
+assert.deepEqual(M.summary(M.positions(d)).invested,0);
+assert.equal(M.trackedAssets(d).length,1);assert.equal(M.trackedAssets(d)[0].watchOnly,true);
+assert.equal(M.annual(d,Number(day.slice(0,4))).count,0);
+const before=M.normalize(d);assert.deepEqual(before.alerts[0].watch,w);
+assert.ok(B.eligible(before));assert.equal(JSON.parse(B.prepare(M,before).body).data.alerts[0].watch.name,'Apple');
+M.recordQuote(d,ticker,{price:null,marketPrice:101,currency:'USD',source:'Manual',date:day,fetchedAt:iso});
+assert.equal(M.evaluateAlerts(d,before).length,0);assert.equal(M.alertQuote(d,ticker,'USD').price,101);assert.equal(M.alertQuote(d,ticker,'EUR'),null);
+const prev=M.normalize(d);M.recordQuote(d,ticker,{price:null,marketPrice:100,currency:'USD',source:'Manual',date:day,fetchedAt:iso});
+assert.equal(M.evaluateAlerts(d,prev,iso).length,1);assert.equal(d.alerts[0].hit.price,100);
+assert.equal(M.evaluateAlerts(d,prev,iso).length,0);assert.notEqual(B.prepare(M,d).ledger,B.prepare(M,prev).ledger);
+assert.deepEqual(M.positions(M.normalize(d)),[]);assert.equal(M.normalize(d).alerts[0].status,'triggered');
+const p=M.normalize(d);p.purchases.push(M.validatePurchase({id:'buy',ticker,name:w.name,type:w.type,isin:w.isin,broker:'',date:day,qty:2,price:80,fee:0}));assert.equal(M.trackedAssets(p).length,1);assert.equal(M.positions(p).length,1);assert.equal(M.summary(M.positions(p)).invested,160);
+assert.throws(()=>M.validateAlert({...d.alerts[0],watch:{...w,name:''}}),/seguimiento/);
+const closed=M.empty();closed.alerts=[M.validateAlert({id:'position',ticker,currency:'USD',target:120,direction:'below'})];M.recordQuote(closed,ticker,{price:null,marketPrice:100,currency:'USD',source:'Manual',date:day,fetchedAt:iso});assert.equal(M.evaluateAlerts(closed,M.empty()).length,0);
+// Exercise the actual Google refresh path with no purchases: the watch symbol is
+// sent to the provider and the refreshed market observation fires the alert.
+let book=before,queried=[],message='';
+const G=require('../web/google.js');
+const ctx=vm.createContext({M,Market:{getKey:()=>"",readSettings:()=>({fallback:false})},driveGuard:()=>true,GoogleQuotes:{...G,provider:()=> 'google',settings:()=>({endpoint:'test'}),token:()=> 'token',connectionState:()=> 'configured',save(){},fetchQuotes:async symbols=>{queried=symbols;return {quotes:[{symbol:'NASDAQ:AAPL',price:99,currency:'USD',tradeTime:iso}],syncVersion:2,added:[],retrievedAt:iso};},convert:async()=>({price:null,date:day,source:'Google Finance',fetchedAt:iso,marketPrice:99,currency:'USD'})},state:{mode:'real'},pos:()=>M.positions(book),data:()=>book,clone:()=>JSON.parse(JSON.stringify(book)),commit:(next,msg)=>{M.evaluateAlerts(next,book,iso);book=M.normalize(next);message=msg;},render(){},toast(){},marketTime:x=>x,date:x=>x,unit:x=>x==null?'—':x+' €',unitFmt:new Intl.NumberFormat('es-ES'),esc:x=>String(x),num:new Intl.NumberFormat('es-ES')});
+for(const f of ['market-ui.js','google-ui.js'])vm.runInContext(await readFile(new URL('../web/'+f,import.meta.url),'utf8'),ctx);
+await vm.runInContext('refreshGoogle(null,false)',ctx);assert.deepEqual([...queried],['NASDAQ:AAPL']);assert.equal(book.alerts[0].status,'triggered');assert.equal(book.alerts[0].hit.price,99);assert.match(message,/1 en moneda local/);assert.equal(M.positions(book).length,0);
+console.log('Watch-only symbol synchronization, exact native target, held position deduplication, portfolio/report exclusion, manual quote, one-shot notification and backup restoration passed.');

@@ -1,0 +1,190 @@
+BURTSA PORTFOLIO 2.17.0
+Manual de inicio · Edición de escritorio beta · Windows x64
+==========================================================
+
+1. REQUISITOS Y DESCARGAS
+
+Windows 10 u 11 de 64 bits, conexión a Internet para consultar
+cotizaciones y guardar copias en Drive, y Microsoft Edge o un
+navegador web disponible. No hace falta instalar Node.js.
+
+- BURTSA-Setup-2.17.0-Windows-x64.exe: instalador por usuario.
+- BURTSA-Portable-2.17.0-Windows-x64.zip: versión sin instalación.
+- BURTSA-Desktop-2.17.0-Codigo.zip: código fuente para desarrollo.
+- SHA256SUMS-BURTSA-2.17.0.txt: huellas de los archivos publicados.
+
+Esta edición es beta. Se ha compilado para Windows desde Linux y
+se han ejecutado pruebas automatizadas del servicio equivalente;
+falta comprobar ambos ejecutables en un equipo Windows real.
+No tienen firma digital. Windows o el antivirus pueden mostrar
+advertencias. Comprueba el origen y la huella SHA-256; no
+desactives protecciones ni ejecutes archivos que no sean de confianza.
+
+2. INSTALACIÓN
+
+Abre el instalador y confirma la instalación. Instala el programa
+en la carpeta del usuario sin solicitar privilegios de administrador.
+Puedes abrir BURTSA desde el menú Inicio si se crea el acceso directo.
+El ejecutable instalado se guarda en:
+  %LOCALAPPDATA%\Programs\BURTSA Portfolio\BURTSA.exe
+
+BURTSA abre una ventana de aplicación de Edge si está disponible
+y, como alternativa, el navegador habitual. La interfaz se sirve
+desde http://127.0.0.1:38641/ (este PC, no un sitio público).
+
+3. EDICIÓN PORTABLE
+
+Extrae todo el ZIP a una carpeta y ejecuta BURTSA.exe. No tienes
+que pasar por el instalador. Puedes mover la carpeta del programa,
+pero los datos de cartera permanecen en el perfil de Windows.
+La edición instalada y la portable comparten esos datos: utiliza
+solo una de ellas a la vez. La edición portable no lleva la cartera
+de un ordenador a otro por sí sola; utiliza la copia JSON o Drive.
+
+4. PRIMER INICIO Y RECUPERACIÓN DE TU CARTERA
+
+Puedes probar BURTSA en modo demostración. Para una cartera real
+conecta tu propio Google Drive desde Configuración y sigue las
+indicaciones de la aplicación para Apps Script.
+
+Si ya tenías una cartera en la versión web:
+a) Conserva la web original y crea una copia JSON de tu cartera
+   real desde Configuración, o verifica una copia en tu Drive.
+b) Abre la edición de escritorio y configura tu conexión a Drive.
+c) Usa la opción de cargar/restaurar copia de seguridad para
+   importar el JSON o elegir una copia de Drive.
+d) Comprueba compras, ventas, dividendos, divisas y posiciones
+   antes de empezar a trabajar exclusivamente con esta edición.
+e) Configura tus fuentes de precios. Las claves de la versión web
+   no se transfieren automáticamente a la versión de escritorio.
+
+No sustituyas una cartera real por una demostración. Evita duplicar
+operaciones creando compras de nuevo si ya restauraste una copia.
+
+5. COTIZACIONES Y COPIAS AUTOMÁTICAS
+
+Configura Google Finance mediante tu propia hoja y aplicación de
+Apps Script. EODHD es un respaldo opcional; requiere una clave
+propia y puede depender del plan contratado. Usa el botón de
+actualizar cotizaciones. Algunas bolsas, ETF y ETC pueden carecer
+de cobertura o mostrar precios retrasados o el último cierre.
+
+La aplicación sigue usando las funciones de copias automáticas
+de BURTSA al modificar datos y al iniciar cuando corresponda.
+Consulta su estado y verifica que las copias llegan a tu Drive.
+La cartera también se guarda en el PC:
+  %LOCALAPPDATA%\BURTSA Portfolio\cartera.json
+
+En Configuración puedes abrir la carpeta local. No compartas el
+JSON ni las claves privadas. Los datos no se incluyen en el
+instalador ni en el repositorio. La clave que se decida recordar
+en el navegador puede quedar almacenada sin cifrado.
+
+6. ACTUALIZACIONES AUTOMÁTICAS DE BURTSA
+
+BURTSA 2.17.0 incorpora un comprobador de nuevas versiones.
+Consulta las 30 Releases públicas más recientes del repositorio:
+  https://github.com/corros12-alt/BURTSA-Portfolio
+Se consulta al iniciar y aproximadamente cada hora mientras el
+programa está abierto. También hay un botón Buscar actualizaciones
+en la barra lateral y en Configuración. Las versiones beta se
+incluyen por defecto y pueden excluirse. Si hay una nueva versión,
+aparece un aviso con su número, novedades y botones de descarga.
+Puedes posponer el aviso durante 24 horas.
+
+Al pulsar una descarga, BURTSA guarda la cartera y verifica
+una copia local completa, antes de abrir el enlace oficial.
+Si la copia falla, la descarga se bloquea. El archivo es:
+  %LOCALAPPDATA%\BURTSA Portfolio\cartera-preactualizacion-2.17.0.json
+Es la última copia previa a una descarga desde esta versión.
+Esta copia contiene la cartera real y la demo, no las claves.
+Las copias de Google Drive mantienen su estado por separado;
+consulta que se hayan sincronizado antes de cerrar.
+
+Para actualizar:
+a) Descarga la edición que utilizas (instalador o portable).
+b) Verifica su huella SHA-256 con la publicada en la Release.
+c) Cierra BURTSA desde Configuración > Cerrar BURTSA.
+d) Ejecuta el instalador nuevo, o extrae el ZIP portable a una
+   carpeta nueva y abre el nuevo BURTSA.exe.
+e) Comprueba tu cartera y tus conexiones. No desinstales ni borres
+   los datos del perfil. Las ediciones comparten la misma cartera.
+
+Para recuperar la copia local previa en una emergencia, cierra
+BURTSA, abre la carpeta local, conserva una copia del cartera.json
+actual renombrándolo y copia cartera-preactualizacion-2.17.0.json
+como cartera.json. Vuelve a abrir BURTSA y revisa los datos.
+También puedes restaurar una copia de Drive desde Configuración.
+
+La instalación no se realiza en segundo plano. La versión 2.16.2
+no dispone de este comprobador: la primera actualización a 2.17.0
+debe hacerse manualmente. El comprobador no envía datos de tu
+cartera, credenciales ni claves a GitHub.
+
+7. CIERRE Y DESINSTALACIÓN
+
+Utiliza Configuración > Cerrar BURTSA para detener el servicio
+local. Cerrar solo la ventana del navegador no necesariamente
+detiene ese servicio. Comprueba el estado de las copias pendientes.
+
+Para desinstalar, cierra primero BURTSA y utiliza la opción de
+desinstalación en Windows o Desinstalar.cmd en la carpeta del
+programa. La desinstalación conserva los datos de la cartera.
+Haz una copia verificada antes de eliminar manualmente archivos.
+
+8. COMPROBACIONES ANTES DE COMPARTIR
+
+Prueba la instalación y la versión portable en Windows 11:
+[ ] El programa abre correctamente.
+[ ] Se recupera una copia de prueba y respeta los datos existentes.
+[ ] Una modificación se conserva después de cerrar y volver a abrir.
+[ ] Drive crea y permite restaurar una copia.
+[ ] Se actualizan precios en EUR y en moneda extranjera.
+[ ] Se consultan ETF/ETC y funciona el respaldo de cotizaciones.
+[ ] Se calculan compras, ventas e informes con operaciones ficticias.
+[ ] Se cierra y desinstala sin borrar la cartera.
+[ ] El comprobador informa de versiones y protege la cartera.
+
+Los dividendos detectados automáticamente y los informes anuales
+deben contrastarse con el intermediario. Los informes son
+orientativos; BURTSA no realiza operaciones bursátiles.
+
+9. PUBLICAR EN GITHUB RELEASES
+
+En tu repositorio de GitHub, confirma primero que el código de la
+edición de escritorio está publicado. Puedes extraer el ZIP de
+código a una carpeta desktop/ y hacer commit y push con GitHub
+Desktop. No subas datos reales, credenciales ni copias de cartera.
+
+En GitHub web abre Releases > Draft a new release. Si ya hay
+una release beta apropiada, puedes editarla y adjuntar los
+archivos; si todavía no existe una para el código de escritorio,
+crea una etiqueta nueva, por ejemplo v2.17.0-desktop.1, asociada al
+commit de escritorio. Título sugerido:
+  BURTSA Portfolio 2.17.0 - Escritorio (beta)
+
+En la zona de archivos adjunta el instalador EXE, ZIP portable,
+ZIP de código, este manual y SHA256SUMS. Marca Set as a pre-release
+hasta completar las pruebas en Windows. Después publica la release.
+
+En PowerShell puedes comprobar la huella de un archivo descargado:
+  Get-FileHash .\BURTSA-Setup-2.17.0-Windows-x64.exe -Algorithm SHA256
+
+Compara el resultado con SHA256SUMS-BURTSA-2.17.0.txt.
+
+
+10. PUBLICAR FUTURAS ACTUALIZACIONES
+
+El comprobador reconoce etiquetas vX.Y.Z-desktop.N (por ejemplo
+v2.18.0-desktop.1) y vX.Y.Z para las versiones estables que posean
+assets de escritorio. Adjunta los archivos con sus nombres exactos:
+  BURTSA-Setup-X.Y.Z-Windows-x64.exe
+  BURTSA-Portable-X.Y.Z-Windows-x64.zip
+  SHA256SUMS-BURTSA-X.Y.Z.txt
+No basta un commit o tag: debe ser una Release publicada.
+No se ofrecen borradores ni versiones antiguas ni archivos con
+nombres incorrectos. Una Release que solo contiene código web
+no se considera actualización de escritorio. El tag instalado
+se define en web/updates.js, constante CURRENT; actualízalo
+al recompilar una versión nueva, junto con los demás números de
+versión y el nombre del archivo de recuperación en el backend.
