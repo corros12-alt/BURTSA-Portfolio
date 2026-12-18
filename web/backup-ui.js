@@ -1,0 +1,233 @@
+/* The local safety journal is independent of the primary localStorage ledger.
+   A verified personal Drive connection is required before editing a real portfolio. */
+const B=BurtsaBackup;
+let backupRows=[],backupReady=null,backupQueue=Promise.resolve(),backupLocalError='',backupDriveError='',backupSyncing=false,backupChecking=false,backupDraft='',backupLastTry=0,backupEpoch=0;
+const backupTime=v=>new Date(v).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'medium'});
+const backupSort=(a,b)=>a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id);
+// A saved URL/key is not proof of connectivity. The authorization is valid only for this
+// running session and only for the exact verified URL, key, and Drive folder.
+let driveProof=null,drivePhase='locked',driveCheckTask=null,driveCheckAt=0,driveStartRequested=false,backupCaptureCount=0,backupDrainTask=null;
+const personalMutations=new Set(['add','edit','delete','sell','editSale','deleteSale','quote','bulkQuote','removeQuote','marketLink','marketSelect','marketRefresh','marketRefreshOne','manualFX','googleLink','addDividend','editDividend','deleteDividend','confirmDividend','ignoreDividend','restoreDividends','dividendSync','import','importOps','resetReal','addAlert','editAlert','pauseAlert','rearmAlert','deleteAlert','addWatch','editWatch','watchQuote','addSplit','editSplit','deleteSplit']);
+function configuredDrive(){const s=B.settings(),token=B.token();return s.enabled&&s.enabledAt&&B.endpointOK(s.endpoint)&&B.folderOK(s.folderId)&&B.tokenOK(token)?{endpoint:s.endpoint,folderId:s.folderId,token,enabledAt:s.enabledAt}:null;}
+function sameDrive(a,b=configuredDrive()){return !!a&&!!b&&a.endpoint===b.endpoint&&a.folderId===b.folderId&&a.token===b.token&&a.enabledAt===b.enabledAt;}
+function driveWritable(){return (typeof navigator==='undefined'||navigator.onLine!==false)&&drivePhase==='ready'&&sameDrive(driveProof);}
+function driveAllowsAction(a){return state.mode!=='real'||!personalMutations.has(a)||driveWritable();}
+function driveGuard(personal=false,quiet=false){if(!personal&&state.mode!=='real'||driveWritable())return true;if(!quiet)toast('Conecta y verifica Google Drive para modificar tu cartera personal. Tus datos actuales se conservan.',true);return false;}
+function setDrivePhase(phase){drivePhase=phase;backupRefreshCard();}
+function renderDriveGate(){
+ const el=$('#driveGate');if(!el)return;const s=B.settings(),configured=!!configuredDrive(),ready=driveWritable(),pending=backupPending(s),working=backupSyncing||backupCaptureCount>0,real=state.mode==='real';
+ const keyMissing=!!s.endpoint&&!B.tokenOK(B.token());
+ let title,detail,actions='';
+ if(ready){title=working||pending.length?'Guardando copia de seguridad…':'Google Drive conectado';detail=working||pending.length?'Tus cambios se conservan localmente hasta que Drive confirme el archivo.':s.last?'Última copia confirmada: '+marketTime(s.last):'La primera operación generará una copia automáticamente.';if(!real)actions=btn('Abrir mi cartera personal','real','small primary');}
+ else if(drivePhase==='checking'||drivePhase==='protecting'){title=drivePhase==='checking'?'Comprobando Google Drive…':'Protegiendo tu cartera…';detail='La cartera personal permanece en solo lectura hasta verificar la conexión y las copias pendientes.';}
+ else{title=real?'Cartera personal en solo lectura':'Conecta Google Drive para comenzar';detail=keyMissing?'Introduce la clave privada de tu proyecto de copias para reactivar la conexión.':configured?((backupDriveError||'Comprueba de nuevo la conexión para habilitar las modificaciones.')+(pending.length?' · '+pending.length+' copias pendientes.':'')):'Es obligatorio conectar tu propia cuenta de Drive para modificar la cartera personal. Los datos existentes no se borran.';actions=btn(configured?'Reintentar conexión':s.endpoint?'Recuperar conexión':'Conectar Google Drive',configured?'backupVerify':'backupStart','primary small');if(configured)actions+=btn('Configurar Drive','backupConnect','ghost small');}
+ el.className='drive-gate '+(ready?'drive-gate-ready':drivePhase==='checking'||drivePhase==='protecting'?'drive-gate-checking':'drive-gate-locked');
+ for(const b of $$('[data-action],#newBuy')){const blocked=real&&!ready&&(personalMutations.has(b.dataset.action)||b.id==='newBuy');b.classList.toggle('drive-locked-action',blocked);if(blocked)b.setAttribute('aria-disabled','true');else if(b.dataset.driveBlocked==='1')b.removeAttribute('aria-disabled');b.dataset.driveBlocked=blocked?'1':'0';}
+ el.innerHTML=`<div class="drive-gate-copy"><span class="drive-indicator" aria-hidden="true"></span><div><strong>${esc(title)}</strong><p>${esc(detail)}</p></div></div><div class="drive-gate-actions">${actions}</div>`;
+}
+function driveStart(){driveStartRequested=true;closeModal();openBackupSetup();}
+function driveGoReal(){if(driveStartRequested){driveStartRequested=false;if(state.mode!=='real')newMode('real');navigate('portfolio');}}
+async function verifyDrive(force=false){
+ if(driveCheckTask)return driveCheckTask;const c=configuredDrive();
+ if(!c){driveProof=null;setDrivePhase('locked');return false;}
+ if(driveWritable()&&!force)return true;
+ if(!force&&Date.now()-driveCheckAt<60000)return false;
+ driveCheckAt=Date.now();const epoch=backupEpoch;setDrivePhase('checking');
+ driveCheckTask=(async()=>{try{
+  const result=await B.call(c,'test');if(epoch!==backupEpoch||!sameDrive(c))return false;
+  if(result.folderId!==c.folderId)throw Error('La carpeta de Drive ha cambiado. Configura la conexión de nuevo.');
+  driveProof=c;backupDriveError='';setDrivePhase('protecting');
+  // Capture an existing personal ledger before enabling its editing, even if currently in demo.
+  await backupInit();const latest=backupRows.at(-1),needsNew=!!latest&&latest.createdAt<c.enabledAt;
+  await backupObserve(needsNew,true,false);if(epoch!==backupEpoch||!sameDrive(c))return false;
+  await backupPump(true);if(epoch!==backupEpoch||!sameDrive(c))return false;
+  if(backupPending(B.settings()).length||backupCaptureError){setDrivePhase('locked');return false;}
+  setDrivePhase('ready');driveGoReal();return true;
+ }catch(e){if(epoch===backupEpoch){backupDriveError=e.message||'No se pudo comprobar Drive.';driveProof=null;setDrivePhase('locked');}return false;}
+ finally{driveCheckTask=null;}})();return driveCheckTask;
+}
+let backupCaptureError=false,backupLastCaptureMs=0;
+function backupInit(){
+ if(!backupReady)backupReady=B.load().then(rows=>{backupRows=rows.filter(x=>x&&typeof x.body==='string'&&typeof x.id==='string'&&typeof x.ledger==='string'&&typeof x.createdAt==='string').sort(backupSort);}).catch(()=>{backupLocalError='El historial local no está disponible. Conserva una copia en Drive o descarga el JSON.';}).finally(backupRefreshCard);
+ return backupReady;
+}
+function backupRefreshCard(){const el=$('#backupCard');if(el)el.outerHTML=backupCard();renderDriveGate();}
+function backupPending(s){return s.enabled&&s.endpoint&&s.enabledAt?backupRows.filter(r=>r.createdAt>=s.enabledAt&&r.uploaded!==s.endpoint):[];}
+function backupCard(){
+ const s=B.settings(),key=B.token(),configured=!!s.endpoint,connected=driveWritable(),last=backupRows.at(-1),pending=backupPending(s);
+ return `<div id="backupCard" class="panel panel-pad settings-card backup-card"><div class="market-heading"><h2>Copias de seguridad automáticas</h2><span class="connection-label ${connected?'connected':''}">${connected?'Drive verificado':configured?'Conexión pendiente':'Conexión obligatoria'}</span></div>
+ <p>Se crea una copia al cambiar operaciones, splits, dividendos, vínculos, alertas o valores en seguimiento y una diaria con las cotizaciones e histórico mientras BURTSA está abierto. La conexión verificada es obligatoria para modificar la cartera personal.</p>
+ <div class="backup-status"><div><span>Última copia local</span><strong>${last?esc(marketTime(last.createdAt)):'Aún no disponible'}</strong></div><div><span>Último guardado en Drive</span><strong>${s.last?esc(marketTime(s.last)):'Sin copias confirmadas'}</strong></div></div>
+ <p class="market-help">${backupRows.length} ${backupRows.length===1?'copia local':'copias locales'} (hasta 30, más pendientes de Drive; límite de tamaño).${pending.length?' '+pending.length+' pendientes de Drive.':''} Las copias locales no sobreviven al borrado completo de datos del navegador.</p>
+ ${backupLocalError?'<div class="notice warning">'+esc(backupLocalError)+'</div>':''}${backupDriveError?'<div class="notice warning" role="status">'+esc(backupDriveError)+'</div>':''}
+ <div class="market-actions">${btn(configured?'Configurar Google Drive':'Conectar Google Drive','backupConnect','primary')}${configured&&!connected?btn('Comprobar conexión','backupVerify','ghost'):''}${btn(backupSyncing?'Guardando…':'Guardar copia ahora','backupNow','ghost',backupSyncing||state.mode!=='real'?'disabled':'')}${btn('Restaurar copia','backupRestore','primary')}${btn('Historial de copias locales','backupHistory','ghost')}${s.folderId?`<a class="button ghost" href="https://drive.google.com/drive/folders/${esc(s.folderId)}" target="_blank" rel="noopener noreferrer">Abrir carpeta de Drive</a>`:''}</div>
+ <p class="market-help">Elige Restaurar copia para recuperar una versión desde Drive, el historial local o un archivo JSON. No se guardan claves de cotizaciones ni de conexión. No se borran las copias de Drive automáticamente.</p></div>`;
+}
+function backupObserve(force=false,includeReal=false,autoPump=true,allowEmpty=false){
+ // Never replace a valid backup with an empty ledger after storage loss or a demo.
+ if((state.mode!=='real'&&!includeReal)||!ledgerTrusted||(!allowEmpty&&!B.eligible(state.real)))return Promise.resolve();
+ let prepared;try{backupLastCaptureMs=Math.max(Date.now(),backupLastCaptureMs+1);prepared=B.prepare(M,state.real,M.dateToday(),new Date(backupLastCaptureMs).toISOString(),allowEmpty);}catch(e){backupCaptureError=true;backupLocalError=e.message;setDrivePhase('locked');return Promise.resolve();}
+ backupCaptureCount++;backupRefreshCard();
+ backupQueue=backupQueue.catch(()=>{}).then(async()=>{
+  await backupInit();const r=await B.record(prepared);if(!B.shouldCapture(backupRows.at(-1),r,force)){backupCaptureError=false;return;}
+  if(backupRows.some(x=>x.id===r.id))return;
+  try{await B.put(r);backupLocalError='';}catch{backupLocalError='No se ha podido guardar el historial local. Se intentará guardar directamente en Drive.';}
+  backupRows.push(r);backupRows.sort(backupSort);backupCaptureError=false;
+  // Never discard a snapshot that is waiting to be acknowledged by the configured Drive.
+  const waiting=new Set(backupPending(B.settings()).map(x=>x.id)),old=B.prune(backupRows).filter(id=>!waiting.has(id));if(old.length){try{await B.remove(old);}catch{backupLocalError='No se ha podido limitar el histórico local.';}backupRows=backupRows.filter(x=>!old.includes(x.id));}
+  if(autoPump)backupPump();
+ }).catch(e=>{backupCaptureError=true;backupLocalError=e.message||'No se pudo crear una copia local.';setDrivePhase('locked');}).finally(()=>{backupCaptureCount--;backupRefreshCard();});
+ return backupQueue;
+}
+function backupPump(manual=false){
+ if(backupDrainTask)return backupDrainTask;
+ const c=configuredDrive();if(!sameDrive(driveProof,c))return Promise.resolve(false);
+ // New operations upload immediately; only failed attempts are throttled.
+ if(!manual&&backupDriveError&&Date.now()-backupLastTry<60000)return Promise.resolve(false);
+ const epoch=backupEpoch;
+ backupDrainTask=(async()=>{
+  await backupInit();if(epoch!==backupEpoch||!sameDrive(c))return false;
+  if(!backupPending(B.settings()).length)return true;backupSyncing=true;backupRefreshCard();let uploaded=0;
+  try{
+   while(epoch===backupEpoch&&sameDrive(c)){
+    const pending=backupPending(B.settings()).sort(backupSort);if(!pending.length)break;
+    const r=pending[0];if(r.bytes>B.MAX_BYTES)throw Error('Una copia supera 8 MB. Descárgala desde el historial local; no se puede confirmar en Drive.');
+    backupLastTry=Date.now();const result=await B.call(c,'save',r);
+    if(epoch!==backupEpoch||!sameDrive(c))return false;
+    uploaded++;r.uploaded=c.endpoint;try{await B.put(r);}catch{backupLocalError='Drive confirmó la copia, pero no se pudo actualizar su estado local.';}
+    try{B.saveSettings({...B.settings(),last:new Date().toISOString(),lastFile:result.name});}catch{backupLocalError='Drive confirmó la copia, pero no se pudo guardar su estado local.';}
+    backupDriveError='';backupRefreshCard();
+   }
+   if(epoch!==backupEpoch||!sameDrive(c))return false;
+   if(!backupCaptureError&&!backupPending(B.settings()).length&&drivePhase!=='checking'&&drivePhase!=='protecting')setDrivePhase('ready');
+   if(manual&&uploaded>0)toast('Copia de Drive confirmada.');return true;
+  }catch(e){if(epoch===backupEpoch){backupDriveError=e.message||'No se pudo guardar en Drive. Se reintentará.';setDrivePhase('locked');if(manual)toast(backupDriveError,true);}return false;}
+  finally{backupSyncing=false;backupRefreshCard();}
+ })().finally(()=>{backupDrainTask=null;if(sameDrive(driveProof)&&!backupDriveError&&backupPending(B.settings()).length)queueMicrotask(()=>backupPump());});
+ return backupDrainTask;
+}
+async function backupTick(){
+ if(!driveWritable()){if(configuredDrive())await verifyDrive(false);return;}
+ if(state.mode==='real'&&ledgerTrusted)await backupObserve();backupPump();
+}
+function initDriveGate(){
+ backupInit();renderDriveGate();if(configuredDrive())verifyDrive(true);else if(state.mode==='real'||!B.settings().endpoint){
+  modal('Protege tu cartera con Google Drive',`<p class="modal-sub">Para utilizar la cartera personal, primero debes conectar tu propio Google Drive. BURTSA hará una copia tras cada cambio y otra diaria mientras esté abierto. Sin conexión podrás consultar tus datos guardados o probar la demostración, pero no modificar la cartera personal.</p><div class="notice">Tus datos existentes no se borran. Las copias permanecen en la carpeta privada de tu Drive.</div><div class="modal-actions">${btn(state.mode==='real'?'Consultar sin modificar':'Ver demostración','close','ghost')}${btn('Conectar Google Drive','backupStart','primary')}</div>`);
+ }
+}
+function openBackupSetup(){
+ const s=B.settings(),stored=B.token();if(!s.endpoint&&!B.tokenOK(backupDraft))backupDraft=G.newToken();const key=B.tokenOK(stored)?stored:s.endpoint?'':backupDraft;
+ const codeButton=`<div class="market-actions"><button type="button" class="button primary small" data-action="backupCode">Copiar código de copias V2</button></div><textarea id="backupScriptText" class="google-copy" rows="8" readonly hidden aria-label="Código de Apps Script"></textarea>`;
+ const instructions=s.endpoint?`<p class="modal-sub">Para reconectar, conserva tu URL y la clave de copias existente. Marca la autorización y pulsa Verificar y activar. No necesitas cambiar Apps Script si ya funciona.</p><details class="google-setup"><summary>Actualizar el código de copias V2 (solo si necesitas habilitar la restauración directa)</summary><ol class="backup-steps"><li>Abre <a href="https://script.google.com/home" target="_blank" rel="noopener noreferrer">Apps Script</a> y el proyecto de <b>copias de seguridad</b> (no el de cotizaciones).</li><li>Si falta la clave en el formulario, pega primero la misma clave BURTSA_BACKUP_TOKEN de tu código actual. Copia el código V2, sustituye Código.gs y guarda los cambios.${codeButton}</li><li>En Apps Script: Implementar → Gestionar implementaciones → Editar (lápiz) → Nueva versión → Implementar. Conserva la misma URL /exec y la carpeta existente.</li><li>Vuelve aquí, marca la autorización y pulsa Verificar y activar.</li></ol></details>`:`<p class="modal-sub">Crea una aplicación web independiente para guardar y recuperar archivos en tu Drive. No modifica Google Finance.</p><ol class="backup-steps"><li>Abre <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">un proyecto nuevo de Apps Script</a>.</li><li>Copia este código y pégalo en Código.gs. Guarda los cambios.${codeButton}</li><li>Selecciona <b>configurarCopiasBurtsa</b> y pulsa Ejecutar. Autoriza Google Drive. Se creará la carpeta <b>BURTSA - Copias de seguridad</b>.</li><li>Implementar → Nueva implementación → Aplicación web. Ejecutar como <b>Yo</b>; acceso <b>Cualquiera</b>. El script exige tu clave y solo guarda y recupera copias de BURTSA en la carpeta configurada. No permite borrar archivos.</li><li>Copia la URL /exec y pégala debajo.</li></ol>`;
+ modal(s.endpoint?'Configurar Google Drive':'Conectar Google Drive',`${instructions}<form id="driveBackupForm"><div class="form-grid"><label class="full">URL de Apps Script para copias<input name="endpoint" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(s.endpoint)}"></label><label class="full">Clave privada de las copias<input name="token" type="password" maxlength="64" required autocomplete="off" value="${esc(key)}" placeholder="Copia BURTSA_BACKUP_TOKEN de tu script"></label><label class="full check-label"><input name="remember" type="checkbox" ${s.remember?'checked':''}> Recordar la clave en este navegador (sin cifrar)</label><label class="full check-label"><input name="consent" type="checkbox" required> Autorizo guardar automáticamente en mi Drive las compras, ventas, dividendos, cotizaciones e histórico de mi cartera personal mientras BURTSA esté abierto y consultar las copias cuando solicite restaurarlas.</label></div><p class="market-help">La copia se envía por HTTPS a tu propia aplicación web de Google. El servidor de BURTSA reenvía el archivo sin guardarlo. No se incluyen claves privadas ni la cartera de demostración. Si no recuerdas la clave, tendrás que introducirla al iniciar otra sesión.</p><div id="formError" class="form-error" role="alert"></div><div class="modal-actions"><button type="button" class="button ghost" data-action="close">Cancelar</button>${s.endpoint?'<button type="button" class="button danger" data-action="backupDisconnect">Desconectar</button>':''}<button type="submit" class="button primary">Verificar y activar</button></div></form>`);
+ const f=$('#driveBackupForm');
+ f.onsubmit=async e=>{e.preventDefault();if(backupChecking)return;const fd=new FormData(f),endpoint=String(fd.get('endpoint')||'').trim(),token=String(fd.get('token')||'').trim();if(!B.endpointOK(endpoint)||!B.tokenOK(token)||!fd.has('consent')){err('Revisa la URL /exec, la clave privada y la autorización.');return;}
+  if(endpoint===G.settings().endpoint){err('Usa la URL de la nueva aplicación de copias, no la URL de cotizaciones.');return;}
+  backupChecking=true;for(const el of f.elements)el.disabled=true;err('Comprobando conexión con la carpeta de Drive…');
+  try{
+   const result=await B.call({endpoint,token},'test');if($('#driveBackupForm')!==f||!$('#modal').open)return;
+   const prior=B.settings(),same=prior.endpoint===endpoint&&prior.folderId===result.folderId;
+   // A verification never sends portfolio data; explicit consent enables the first snapshot.
+   B.saveConnection({endpoint,folderId:result.folderId,enabled:true,remember:fd.has('remember'),enabledAt:same&&prior.enabledAt?prior.enabledAt:new Date().toISOString(),last:same?prior.last:'',lastFile:same?prior.lastFile:''},token);
+   backupEpoch++;driveProof=configuredDrive();backupDraft='';backupDriveError='';backupLastTry=0;closeModal();setDrivePhase('protecting');
+   await backupObserve(!same||!!backupRows.at(-1)&&backupRows.at(-1).createdAt<B.settings().enabledAt,true,false);await backupPump(true);
+   if(sameDrive(driveProof)&&!backupPending(B.settings()).length&&!backupCaptureError){setDrivePhase('ready');toast(result.version===2?'Drive verificado. Tu cartera personal está habilitada.':'Drive verificado. El guardado funciona; actualiza el script V2 para recuperar desde Drive.');driveGoReal();}else setDrivePhase('locked');
+  }catch(e){if($('#driveBackupForm')===f)err(e.message||'No se pudo verificar Drive.');}
+  finally{backupChecking=false;if($('#driveBackupForm')===f)for(const el of f.elements)el.disabled=false;}
+ };
+}
+function copyBackupCode(){
+ const f=$('#driveBackupForm'),el=$('#backupScriptText');if(!f||!el)return;let token=f.elements.token.value.trim();if(!B.tokenOK(token)){if(B.settings().endpoint){err('Introduce la misma clave BURTSA_BACKUP_TOKEN de tu proyecto existente antes de copiar el código.');return;}token=G.newToken();f.elements.token.value=token;backupDraft=token;}
+ el.value=B.script(token);el.hidden=false;el.select();(navigator.clipboard?.writeText(el.value)||Promise.reject()).then(()=>toast('Código copiado. Pégalo en el proyecto nuevo.')).catch(()=>{try{document.execCommand('copy');toast('Código seleccionado. Puedes usar Ctrl+C.');}catch{toast('Pulsa Ctrl+C para copiar el código.');}});
+}
+async function openBackupHistory(){
+ await backupInit();const rows=[...backupRows].reverse();
+ modal('Historial de copias locales',`<p class="modal-sub">Recupera una versión anterior o descarga su JSON. Estas copias están en el navegador; si se borran sus datos completos, usa la carpeta de Drive.</p>${rows.length?`<div class="table-scroll"><table><thead><tr><th class="left">Fecha y hora</th><th>Compras</th><th>Ventas</th><th>Dividendos</th><th>Acciones</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="left">${esc(marketTime(r.createdAt))}</td><td>${Number(r.counts?.buys)||0}</td><td>${Number(r.counts?.sales)||0}</td><td>${Number(r.counts?.dividends)||0}</td><td><div class="table-btns"><button class="table-btn" data-action="backupDownloadLocal" data-id="${esc(r.id)}">Descargar</button><button class="table-btn" data-action="backupRestoreLocal" data-id="${esc(r.id)}">Restaurar</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="notice">Todavía no hay copias de la cartera personal.</div>'}<div class="modal-actions">${btn('Cerrar','close')}</div>`);
+}
+let restoreSession=null,restoreBusy=false;
+function restoreActive(rs){return restoreSession===rs&&$('#modal').open&&!!$('#restorePanel');}
+function restoreConnection(){const s=B.settings(),token=B.token();return {...s,token};}
+function restorePanel(rs){
+ if(!restoreActive(rs))return;
+ const drive=rs.tab==='drive',rows=drive?rs.files:[...backupRows].reverse();
+ $('#restorePanel').innerHTML=`<div class="market-actions restore-tabs">${btn('Google Drive','backupRestoreDrive',drive?'primary':'ghost')}${btn('Copias locales','backupRestoreLocalList',drive?'ghost':'primary')}${btn('Cargar archivo JSON','backupRestoreFile','ghost')}</div>
+ <p class="market-help">${drive?'Elige una copia de tu carpeta de Drive. Se ordenan por fecha las copias cargadas; puedes consultar más si hay otras páginas.':'Historial de copias guardadas en este navegador.'}</p>
+ ${rs.error?`<div class="notice warning" role="alert">${esc(rs.error)}${rs.upgrade?`<div class="market-actions">${btn('Actualizar conexión de Drive','backupUpgrade','primary')}</div>`:''}</div>`:''}
+ ${drive&&rs.loading?'<div class="notice" role="status">Consultando Google Drive…</div>':''}
+ ${rows.length?`<div class="table-scroll restore-table"><table><thead><tr><th class="left">Fecha y hora</th>${drive?'<th>Tamaño</th>':'<th>Compras</th><th>Ventas</th><th>Dividendos</th>'}<th>Acción</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="left">${esc(backupTime(drive?B.dateFromName(r.name):r.createdAt))}</td>${drive?`<td>${esc((r.bytes/1024).toLocaleString('es-ES',{maximumFractionDigits:1}))} KB</td>`:`<td>${Number(r.counts?.buys)||0}</td><td>${Number(r.counts?.sales)||0}</td><td>${Number(r.counts?.dividends)||0}</td>`}<td>${btn('Restaurar',drive?'backupRead':'backupRestoreLocal','small ghost',`data-id="${esc(drive?r.fileId:r.id)}" ${rs.loading||restoreBusy?'disabled':''}`)}</td></tr>`).join('')}</tbody></table></div>`:!rs.loading&&!rs.error?'<div class="notice">No hay copias en esta selección.</div>':''}
+ ${drive&&rs.cursor?`<div class="market-actions">${btn('Cargar más copias','backupRestoreMore','ghost',rs.loading?'disabled':'')}</div>`:''}
+ <p class="market-help">Antes de restaurar, BURTSA conservará una copia del estado actual si existe. Deberás confirmar antes de cambiar la cartera.</p><div class="modal-actions">${btn('Cerrar','close')}</div>`;
+}
+async function openRestore(tab='drive'){
+ await backupInit();const c=restoreConnection();const rs={tab,files:[],cursor:'',loading:false,error:'',upgrade:false,connection:c,epoch:backupEpoch};restoreSession=rs;
+ closeModal();modal('Restaurar copia de seguridad','<div id="restorePanel"></div>');
+ if(tab==='drive'&&(!c.endpoint||!B.tokenOK(c.token))){rs.error=c.endpoint?'Introduce la clave de tu conexión en Configurar Google Drive. También puedes restaurar un archivo descargado.':'Conecta Google Drive para consultar sus copias; también puedes cargar un archivo JSON.';rs.upgrade=true;}
+ restorePanel(rs);if(tab==='drive'&&!rs.error)await listRestoreCopies(rs);
+}
+async function listRestoreCopies(rs){
+ if(!restoreActive(rs)||rs.loading)return;rs.loading=true;rs.error='';restorePanel(rs);
+ try{
+  const result=await B.call(rs.connection,'list',{cursor:rs.cursor});if(!restoreActive(rs)||rs.epoch!==backupEpoch)return;
+  const byId=new Map([...rs.files,...result.copies].map(f=>[f.fileId,f]));rs.files=[...byId.values()].sort((a,b)=>b.name.localeCompare(a.name));rs.cursor=result.cursor;
+ }catch(e){if(!restoreActive(rs))return;rs.error=e.message;rs.upgrade=e.code==='UPGRADE';}
+ finally{rs.loading=false;restorePanel(rs);}
+}
+function confirmRestore(snapshot){
+ if(!driveGuard(true))return;const d=snapshot.data;closeModal();confirmation(`¿Restaurar la cartera personal${snapshot.createdAt?' a la copia de '+backupTime(snapshot.createdAt):''}? Contiene ${d.purchases.length} compras, ${d.sales.length} ventas y ${d.dividends.length} dividendos. Se sustituirán los datos actuales. Se guardará una copia previa del estado actual si hay operaciones.`,()=>applyRestore(d));
+}
+async function applyRestore(next){
+ if(restoreBusy||!driveGuard(true))return;restoreBusy=true;
+ try{
+  await backupQueue;await backupInit();const before=JSON.stringify(state.real);
+  if(ledgerTrusted&&B.eligible(state.real)){
+   const prior=await B.record(B.prepare(M,state.real));
+   try{await B.put(prior);}catch{throw Error('No se pudo conservar una copia de la cartera actual. Descarga una copia JSON antes de volver a intentarlo. No se ha modificado la cartera.');}
+   if(!backupRows.some(r=>r.id===prior.id))backupRows.push(prior);backupRows.sort(backupSort);
+   backupLocalError='';backupRefreshCard();
+  }
+  if(!driveWritable())throw Error('Conecta Google Drive antes de restaurar. La cartera se conserva.');
+  if(before!==JSON.stringify(state.real))throw Error('La cartera cambió durante la recuperación. Vuelve a seleccionar la copia.');
+  // Persist the replacement atomically before switching the in-memory portfolio.
+  const normalized=M.normalize(next),replacement={...state,mode:'real',real:normalized};
+  try{localStorage.setItem(M.KEY,JSON.stringify(replacement));}catch{throw Error('No se pudo guardar la cartera recuperada en el navegador. Los datos actuales se conservan.');}
+  state=replacement;storeOk=true;ledgerTrusted=true;loadError='';divSyncEpoch++;marketReset();marketRunMessage='';marketErrors={};search=opSearch='';filter='all';order='default';
+  backupObserve(true,false,true,true);navigate('portfolio');toast('Copia de seguridad restaurada correctamente.');
+ }catch(e){toast(e.message||'No se pudo restaurar la copia.',true);}
+ finally{restoreBusy=false;backupRefreshCard();}
+}
+async function readDriveCopy(id){
+ const rs=restoreSession,r=rs?.files.find(f=>f.fileId===id);if(!r||!restoreActive(rs)||rs.loading||restoreBusy)return;
+ rs.loading=true;rs.error='';restorePanel(rs);
+ try{const x=await B.call(rs.connection,'read',r);if(!restoreActive(rs)||rs.epoch!==backupEpoch)return;const snap=await B.verifySnapshot(M,x.body,x.digest,r.name);if(restoreActive(rs)&&rs.epoch===backupEpoch)confirmRestore(snap);}
+ catch(e){if(restoreActive(rs)){rs.error=e.message;rs.upgrade=e.code==='UPGRADE';}}
+ finally{rs.loading=false;restorePanel(rs);}
+}
+async function localBackupAction(id,restore){
+ const r=backupRows.find(x=>x.id===id);if(!r||restoreBusy)return;const initialModal=$('#modalBody').innerHTML;
+ try{const snap=await B.verifySnapshot(M,r.body,r.id);if(!restore){download(B.filename(r),r.body,'application/json');return;}if($('#modal').open&&$('#modalBody').innerHTML===initialModal)confirmRestore(snap);}
+ catch(e){toast(e.message,true);}
+}
+async function restoreFromFile(file){
+ try{if(!file)return;if(file.size>15e6)throw Error('El archivo supera el límite de 15 MB.');const raw=JSON.parse(await file.text());if(raw?.format!=='BURTSA Portfolio'||raw.version!==1||raw.mode!=='real'||!raw.data)throw Error('Selecciona una copia JSON de tu cartera personal.');const next=M.normalize(raw.data);confirmRestore({data:next,createdAt:typeof raw.createdAt==='string'&&Number.isFinite(Date.parse(raw.createdAt))?raw.createdAt:''});}catch(e){toast(e.message,true);}
+}
+function backupAction(a,id){
+ switch(a){
+  case'backupConnect':driveStartRequested=false;closeModal();openBackupSetup();return true;
+  case'backupStart':driveStart();return true;
+  case'backupVerify':verifyDrive(true);return true;
+  case'backupCode':copyBackupCode();return true;
+  case'backupDisconnect':closeModal();confirmation('¿Desconectar Drive? La cartera personal quedará en solo lectura. Los archivos ya guardados y los datos del navegador se conservan.',()=>{try{B.disconnect();backupEpoch++;driveProof=null;backupDriveError='';setDrivePhase('locked');toast('Drive desconectado. La cartera personal queda en solo lectura.');}catch{toast('No se pudo retirar la conexión.',true);}});return true;
+  case'backupNow':if(!B.eligible(state.real)){toast('No hay operaciones personales para guardar.',true);return true;}backupLastTry=0;backupObserve(true).then(()=>{backupPump(true);if(!B.settings().enabled)toast(backupLocalError||'Copia local creada. Conecta Drive para protegerla fuera del navegador.',!!backupLocalError);});return true;
+  case'backupHistory':openBackupHistory();return true;
+  case'backupRestore':openRestore(B.settings().endpoint?'drive':'local');return true;
+  case'backupRestoreDrive':openRestore('drive');return true;
+  case'backupRestoreLocalList':openRestore('local');return true;
+  case'backupRestoreMore':if(restoreSession?.cursor)listRestoreCopies(restoreSession);return true;
+  case'backupRead':readDriveCopy(id);return true;
+  case'backupUpgrade':closeModal();openBackupSetup();return true;
+  case'backupRestoreFile':if(driveGuard(true))$('#restoreBackupFile').click();return true;
+  case'backupDownloadLocal':localBackupAction(id,false);return true;
+  case'backupRestoreLocal':localBackupAction(id,true);return true;
+  default:return false;
+ }
+}

@@ -1,0 +1,32 @@
+# Build and dependencies
+dist/
+node_modules/
+coverage/
+*.log
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+credentials/
+secrets/
+# Personal data: never commit portfolio backups or exports
+backups/
+copies/
+copias/
+exports/
+BURTSA-*.json
+burtsa-*.json
+*.csv
+*.xlsx
+*.xls
+*.sqlite
+*.db
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.openai/

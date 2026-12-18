@@ -1,0 +1,16 @@
+{
+  "name": "burtsa-portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node tests/model.test.cjs && node tests/market.test.mjs && node tests/backup.test.mjs && node tests/drive-gate.test.mjs && node tests/watchlist.test.mjs && node tests/splits.test.mjs && node tests/returns.test.mjs && node tests/simulator.test.mjs && node tests/commodities.test.mjs && node tests/gold-fallback.test.mjs && node tests/eod-transport.test.mjs",
+    "start": "npm run build && npm run dev",
+    "validate": "node scripts/validate-artifact.mjs"
+  },
+  "version": "2.16.2",
+  "description": "Gestor personal de cartera de inversiones",
+  "engines": {
+    "node": ">=22"
+  }
+}
