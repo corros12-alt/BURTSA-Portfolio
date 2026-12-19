@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="desktop/BURTSA-Desktop-2.18.0/web/logo-burtsa.png" alt="BURTSA Portfolio" width="430">
+  <img src="BURTSA-Desktop-3.0.2/web/logo-burtsa.png" alt="BURTSA Portfolio" width="430">
 
   <h1>BURTSA Portfolio</h1>
 
@@ -7,7 +7,7 @@
   <p>Gestor personal de acciones, ETF y otros productos cotizados. Registra tus operaciones, sigue los precios de mercado y conoce la rentabilidad de tus inversiones desde un único lugar.</p>
 
   <p>
-    <a href="https://github.com/corros12-alt/BURTSA-Portfolio/releases/tag/v2.18.0-desktop.1"><img alt="Versión 2.18.0 beta" src="https://img.shields.io/badge/versi%C3%B3n-2.18.0%20beta-10b981"></a>
+    <a href="https://github.com/corros12-alt/BURTSA-Portfolio/releases/tag/v3.0.2-desktop.1"><img alt="Versión 3.0.2" src="https://img.shields.io/badge/versi%C3%B3n-3.0.2-10b981"></a>
     <img alt="Windows 10 y 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4">
     <a href="LICENSE"><img alt="Licencia GPL-3.0" src="https://img.shields.io/badge/licencia-GPL--3.0-blue"></a>
     <img alt="Idioma español" src="https://img.shields.io/badge/idioma-espa%C3%B1ol-64748b">
@@ -26,22 +26,29 @@
 
 ## Descargas
 
-**BURTSA Portfolio 2.18.0 — edición de escritorio (beta)**  
-Nueva identidad visual oficial: logotipo en la interfaz e iconos en Windows. Compatible con las carteras y actualizaciones de 2.17.0.
-Para Windows 10 y 11 de 64 bits. No requiere instalar Node.js.
+**BURTSA Portfolio 3.0.2 — edición de escritorio**  
+Aplicación de escritorio independiente basada en Electron: incluye su propio Chromium y Node.js, sin necesidad de abrir Edge, Chrome ni el sitio web de BURTSA. Para Windows 10 y 11 de 64 bits. No requiere instalar Node.js.
+
+Novedades de la 3.0.2:
+
+- Edición de compras previamente registradas, con recálculo automático de posiciones, rentabilidad y resultados FIFO.
+- Copia única automática en Google Drive: sobrescribe la copia anterior sin acumular archivos, con recuperación de copias de seguridad.
+- Comprobación automática de nuevas versiones en GitHub.
+- Probada en Windows y con 29 suites de pruebas automatizadas superadas.
 
 | Edición | Descripción | Descarga |
 |---|---|---|
-| 🖥️ **Instalador** | Instala BURTSA en tu equipo y crea un acceso directo en el menú Inicio. | **[Descargar EXE](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v2.18.0-desktop.1/BURTSA-Setup-2.18.0-Windows-x64.exe)** |
-| 📦 **Portable** | Descomprime el ZIP y abre BURTSA.exe, sin instalación. | **[Descargar ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v2.18.0-desktop.1/BURTSA-Portable-2.18.0-Windows-x64.zip)** |
-| 💻 Código fuente de escritorio | Para consultar, modificar o compilar el proyecto. | [Código fuente ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v2.18.0-desktop.1/BURTSA-Desktop-2.18.0-Codigo.zip) |
-| 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v2.18.0-desktop.1/Manual-BURTSA-2.18.0.txt) |
-| 🔐 Integridad | Huellas SHA-256 de los archivos de la release. | [SHA256SUMS](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v2.18.0-desktop.1/SHA256SUMS-BURTSA-2.18.0.txt) |
+| 🖥️ **Instalador** | Instala BURTSA en tu equipo y crea un acceso directo en el menú Inicio. | **[Descargar EXE](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-Setup-3.0.2-Windows-x64.exe)** |
+| 📦 **Portable** | Descomprime el ZIP y abre BURTSA.exe, sin instalación. | **[Descargar ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-Portable-3.0.2-Windows-x64.zip)** |
+| 💻 Código fuente de escritorio | Para consultar, modificar o compilar el proyecto. | [Código fuente ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-Desktop-3.0.2-Codigo.zip) |
+| 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/Manual-BURTSA-3.0.2.txt) |
+| ☁️ Apps Script de copias V3 | Código del proyecto de copias de seguridad de Google Drive. | [BURTSA-AppsScript-Copias-V3.gs](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-AppsScript-Copias-V3.gs) |
+| 🔐 Integridad | Huellas SHA-256 de los archivos de la release. | [SHA256SUMS](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/SHA256SUMS-BURTSA-3.0.2.txt) |
 
 **[Ver todas las versiones publicadas →](https://github.com/corros12-alt/BURTSA-Portfolio/releases)**
 
 > [!IMPORTANT]
-> La edición de escritorio está en fase beta. Los binarios se han compilado para Windows x64 y las pruebas automatizadas se han ejecutado en un entorno de verificación Linux; falta validar la instalación y la ejecución en Windows real. Los ejecutables no tienen firma digital. Conserva una copia de tu cartera, comprueba los archivos y no desactives las protecciones de tu sistema.
+> Si actualizas desde una versión anterior, guarda primero una copia de seguridad de tu cartera. Para las copias en Google Drive es necesario actualizar el proyecto de Apps Script a la versión V3 desde la configuración de BURTSA. El instalador no dispone todavía de firma digital de código: comprueba los archivos con las huellas SHA-256 y no desactives las protecciones de tu sistema.
 
 ## ¿Qué es BURTSA?
 
@@ -62,7 +69,7 @@ Es un gestor de seguimiento y registro, **no un bróker**. No realiza órdenes d
 | 📈 **Evolución y resultados** | Consultar la evolución histórica de la cartera, rentabilidad por empresa y simulación de ventas. |
 | 🔔 **Alertas y seguimiento** | Añadir valores a una lista de seguimiento, establecer precios objetivo y recibir avisos en la aplicación cuando se alcancen. |
 | 🔄 **Operaciones societarias** | Registrar splits y contrasplits y ajustar las posiciones correspondientes. |
-| ☁️ **Copias de seguridad** | Crear copias automáticas en tu Google Drive al modificar la cartera y copias diarias cuando corresponda durante el uso de BURTSA; recuperar una copia desde la aplicación. |
+| ☁️ **Copias de seguridad** | Crear una copia única automática en tu Google Drive al modificar la cartera, sobrescribiendo la anterior sin acumular archivos; recuperar una copia desde la aplicación. |
 | 🔄 **Actualizaciones** | Comprueba automáticamente nuevas Releases y crea una copia local verificada antes de descargar una actualización. La instalación es manual. |
 
 ## Primeros pasos
@@ -73,7 +80,7 @@ Es un gestor de seguimiento y registro, **no un bróker**. No realiza órdenes d
 
 **Portable:** extrae todos los archivos del ZIP y abre BURTSA.exe.
 
-La aplicación abre una ventana de Microsoft Edge en modo aplicación si está disponible; si no, utiliza el navegador habitual. El servicio integrado se ejecuta en tu ordenador, en la dirección local `http://127.0.0.1:38641/`.
+BURTSA 3.0.2 es una aplicación de escritorio independiente basada en Electron: se abre en su propia ventana, sin necesidad de Edge, Chrome ni ningún navegador.
 
 ### 2. Protege tu cartera con Google Drive
 
@@ -143,20 +150,16 @@ npm run validate
 
 ### Edición de escritorio
 
-El [código de escritorio](desktop/BURTSA-Desktop-2.18.0/) integra la interfaz web y el servicio local en un PE Windows x64 autónomo. Se construye de forma cruzada desde Linux x86_64 con Python 3, GCC y GNU binutils.
+El [código de escritorio](BURTSA-Desktop-3.0.2/) es una aplicación Electron independiente para Windows x64, con su propio Chromium y Node.js. Para desarrollo se necesitan Node.js 24 LTS y npm (no hacen falta en el equipo del usuario), y NSIS 3 para compilar el instalador.
 
 ```bash
-cd desktop/BURTSA-Desktop-2.18.0
-python3 tools/build.py
+cd BURTSA-Desktop-3.0.2
+npm ci
+npm test
+npm start
 ```
 
-Los ejecutables se generan en `output/`. Para las pruebas del servicio equivalente en Linux también se necesitan los encabezados de libcurl y Node.js 22+:
-
-```bash
-python3 tools/run_tests.py
-```
-
-Consulta la [documentación técnica de escritorio](desktop/BURTSA-Desktop-2.18.0/README.md). GitHub Pages por sí solo no ejecuta las pasarelas HTTP del proyecto.
+En Windows, `npm run dist` genera la aplicación x64, el instalador, el ZIP portable y las huellas SHA-256 en `release/`. Consulta la [documentación técnica de escritorio](BURTSA-Desktop-3.0.2/README.md). GitHub Pages por sí solo no ejecuta las pasarelas HTTP del proyecto.
 
 ### Estructura del repositorio
 
@@ -166,7 +169,7 @@ Consulta la [documentación técnica de escritorio](desktop/BURTSA-Desktop-2.18.
 | `worker/` | Servicio HTTP y conexiones a fuentes de mercado |
 | `scripts/` | Construcción y servidor local de la edición web |
 | `tests/` | Pruebas automatizadas de la edición web |
-| `desktop/BURTSA-Desktop-2.18.0/` | Edición de escritorio, instalador y pruebas |
+| `BURTSA-Desktop-3.0.2/` | Edición de escritorio Electron, instalador y pruebas |
 | `apps-script/` | Configuración de los servicios personales de Google |
 | `docs/` | Documentación del proyecto |
 
