@@ -207,7 +207,8 @@ async function driveBackup(req){
    if(v?.format!=='BURTSA Portfolio'||v.version!==1||v.mode!=='real'||!d||d.version!==1||!Array.isArray(d.purchases)||!Array.isArray(d.sales)||!Array.isArray(d.dividends)||!d.quotes||typeof d.quotes!=='object'||!v.createdAt||!Number.isFinite(Date.parse(v.createdAt))||new Date(v.createdAt).toISOString()!==v.createdAt)throw Error();
    if(d.splits!==undefined&&(!Array.isArray(d.splits)||d.splits.length>2000))throw Error();
    if(d.alerts!==undefined&&(!Array.isArray(d.alerts)||d.alerts.length>2000))throw Error();
-   if(Object.keys(v).some(k=>!['format','version','mode','createdAt','data'].includes(k))||Object.keys(d).some(k=>!['version','purchases','sales','splits','dividends','dividendEvents','alerts','history','quotes','nativeQuotes','marketLinks','googleLinks'].includes(k)))throw Error();
+   if(d.fxRates!==undefined&&(!d.fxRates||typeof d.fxRates!=='object'||Array.isArray(d.fxRates)||Object.keys(d.fxRates).length>100))throw Error();
+   if(Object.keys(v).some(k=>!['format','version','mode','createdAt','data'].includes(k))||Object.keys(d).some(k=>!['version','purchases','sales','splits','dividends','dividendEvents','alerts','history','quotes','nativeQuotes','fxRates','marketLinks','googleLinks'].includes(k)))throw Error();
    // A deliberate final deletion may produce an empty version. The browser never sends an empty fallback on startup.
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==b.digest)throw Error();
    outgoing={...outgoing,body:b.body,digest:hash,folderId:b.folderId};expectedName=b.action==='saveLatest'?latestName:'BURTSA-'+v.createdAt.replace(/[:.]/g,'-')+'-'+hash.slice(0,16)+'.json';

@@ -26,7 +26,7 @@ function chooseMarket(i){const x=marketResults[Number(i)];if(!x)return;if(market
 function quoteMeta(q){if(!q)return 'Sin cotización';return `${q.source==='EODHD'?'EODHD · cierre':'Manual'} · ${date(q.date)}`;}
 function nativeUnit(q){return q?unitFmt.format(q.marketPrice)+' '+esc(q.currency):'—';}
 function marketQuoteDisplay(p){
- if(p.nativeQuote)return `<span class="market-price">${nativeUnit(p.nativeQuote)}</span><span class="position-cost pending-fx">Cambio a EUR pendiente</span><span class="position-cost">${esc(quoteMeta(p.nativeQuote))}</span>`;
+ if(p.nativeQuote)return `<span class="market-price">${nativeUnit(p.nativeQuote)}</span><span class="position-cost pending-fx">${p.eurFx?'Valorado en EUR con el último cambio conocido':'Cambio a EUR pendiente'}</span><span class="position-cost">${esc(quoteMeta(p.nativeQuote))}</span>`;
  return `<span class="market-price">${unit(p.quote?.price)}</span>${p.quote?.currency&&p.quote.currency!=='EUR'?`<span class="position-cost">${nativeUnit(p.quote)}</span>`:''}<span class="position-cost">${esc(quoteMeta(p.quote))}</span>`;
 }
 function marketQuotePanel(p){const q=p.quote;if(!q)return '—';return q.source==='EODHD'?`<div>${date(q.date)}</div><span class="position-cost">Consultado ${marketTime(q.fetchedAt)}</span>${q.currency!=='EUR'?`<span class="position-cost">${num.format(q.marketPrice)} ${esc(q.currency)} · cambio ${date(q.fxDate)}</span>`:''}`:`${date(q.date)}<span class="position-cost">Introducción manual</span>`;}
