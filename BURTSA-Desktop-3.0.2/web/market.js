@@ -1,6 +1,8 @@
 /* Market data helpers. The API key is never included in portfolio backups. */
 (function(root){'use strict';
 const KEY='burtsa.market.settings.v2',SESSION_KEY='burtsa.market.key.session',LOCAL_KEY='burtsa.market.key.saved',USAGE_KEY='burtsa.market.usage.v2';
+const S=root.Secrets||(typeof require==='function'?require('./secrets.js'):null)||{isEncrypted:()=>false,protect:v=>v||'',reveal:v=>v||'',get:(st,k)=>{try{return st.getItem(k)||'';}catch{return '';}},set:(st,k,v)=>st.setItem(k,v)};
+const SECRET_LABEL='la clave de EODHD';
 const canonicalExchange=x=>({DE:'XETRA',L:'LSE',MI:'MI',US:'US',MC:'MC',PA:'PA',AS:'AS',BR:'BR',LS:'LS',SW:'SW',F:'F',XETRA:'XETRA',LSE:'LSE',TO:'TO',CO:'CO',ST:'ST',HE:'HE',OL:'OL',VI:'VI',WAR:'WAR',IR:'IR',AT:'AT',PR:'PR',BUD:'BUD',RO:'RO',ZSE:'ZSE',AU:'AU',HK:'HK',T:'TSE',TSE:'TSE'}[x]||null);
 function inferred(p){const ix=p.ticker.lastIndexOf('.');const code=ix<0?p.ticker:p.ticker.slice(0,ix),exchange=ix<0?null:canonicalExchange(p.ticker.slice(ix+1));return exchange?{code,exchange,ticker:code+'.'+exchange,isin:p.isin||'',type:p.type}:null;}
 function match(results,link){const same=results.filter(x=>x.code===link.code&&x.exchange===link.exchange&&(!link.isin||x.isin===link.isin)&&(x.type===link.type||(link.isin&&x.isin===link.isin&&['ETF','ETC','ETN'].includes(x.type)&&['ETF','ETC','ETN'].includes(link.type))));return same.length===1?same[0]:null;}
@@ -17,8 +19,8 @@ function fallbackLink(p,data){
 function cleanLink(x){if(!x||!root.Burtsa?.validTicker(x.ticker)||!root.Burtsa?.validTicker(x.code)||!root.Burtsa?.validTicker(x.exchange)||x.ticker!==`${x.code}.${x.exchange}`||!['Acción','ETF','ETC','ETN'].includes(x.type))return null;const isin=/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(x.isin||'')?x.isin:'';return {ticker:x.ticker,code:x.code,exchange:x.exchange,type:x.type,isin,currency:String(x.currency||'').slice(0,8),name:String(x.name||'').slice(0,100)};}
 function readSettings(){let s={interval:1440,budget:20,auto:true,fallback:false,googleRelay:false,remember:false,lastAttempt:0,lastSuccess:0};try{const p=JSON.parse(localStorage.getItem(KEY)||'{}');s={interval:[60,240,720,1440].includes(p.interval)?p.interval:1440,budget:Number.isInteger(p.budget)&&p.budget>=1&&p.budget<=1000?p.budget:20,auto:p.auto!==false,fallback:p.fallback===true,googleRelay:p.googleRelay===true,remember:p.remember===true,lastAttempt:Number.isFinite(p.lastAttempt)?p.lastAttempt:0,lastSuccess:Number.isFinite(p.lastSuccess)?p.lastSuccess:0};}catch{}return s;}
 function saveSettings(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch{}}
-function getKey(){try{return sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(LOCAL_KEY)||'';}catch{return '';}}
-function saveKey(key,remember){try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(LOCAL_KEY);if(key){(remember?localStorage:sessionStorage).setItem(remember?LOCAL_KEY:SESSION_KEY,key);}}catch{}}
+function getKey(){try{return S.get(sessionStorage,SESSION_KEY,SECRET_LABEL)||S.get(localStorage,LOCAL_KEY,SECRET_LABEL)||'';}catch{return '';}}
+function saveKey(key,remember){try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(LOCAL_KEY);if(key){S.set(remember?localStorage:sessionStorage,remember?LOCAL_KEY:SESSION_KEY,key,SECRET_LABEL);}}catch{}}
 let memoryUsage={day:'',count:0};const utcDay=()=>new Date().toISOString().slice(0,10);
 function usage(){let p=memoryUsage;try{const saved=JSON.parse(localStorage.getItem(USAGE_KEY)||'null');if(saved&&saved.day===utcDay()&&Number.isInteger(saved.count)&&saved.count>=0)p=saved;}catch{}return p.day===utcDay()?p:{day:utcDay(),count:0};}
 function consume(){const p=usage();if(p.count>=readSettings().budget)throw Error('Has alcanzado el límite diario configurado. Cambia el límite o espera al día siguiente.');p.count++;memoryUsage=p;try{localStorage.setItem(USAGE_KEY,JSON.stringify(p));}catch{}}
@@ -138,5 +140,7 @@ async function convert(x){
 }
 async function dividends(symbol,from,to){const key=getKey();if(!key)throw Error('Conecta tu clave EODHD para consultar dividendos.');consume();const r=await post('/api/market/dividends',{key,symbol,from,to});if(!Array.isArray(r.events))throw Error('Respuesta de dividendos no válida.');return r;}
 async function dividendFx(currency,day){if(currency==='EUR')return {rate:1,date:day,source:'EUR'};const r=await post('/api/market/fx',{currency,date:day});if(!Number.isFinite(r.rate)||r.rate<=0||!root.Burtsa.validDate(r.date)||r.date>day)throw Error('Cambio no disponible.');return r;}
+// Migrate any legacy plaintext secret to encrypted storage on startup.
+try{if(typeof localStorage!=='undefined'){S.get(sessionStorage,SESSION_KEY,SECRET_LABEL);S.get(localStorage,LOCAL_KEY,SECRET_LABEL);}}catch{}
 const api={testConnection,browserEod,marketPost,fallback,fallbackLink,dividends,dividendFx,inferred,match,cleanLink,readSettings,saveSettings,getKey,saveKey,usage,search,convert};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Market=api;
 })(globalThis);

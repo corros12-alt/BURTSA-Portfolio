@@ -2,14 +2,16 @@
 (function(root){
 'use strict';
 const SETTINGS='burtsa.google.settings.v21', TOKEN='burtsa.google.token.v21', PROVIDER='burtsa.market.provider.v21';
+const S=root.Secrets||(typeof require==='function'?require('./secrets.js'):null)||{isEncrypted:()=>false,protect:v=>v||'',reveal:v=>v||'',get:(st,k)=>{try{return st.getItem(k)||'';}catch{return '';}},set:(st,k,v)=>st.setItem(k,v)};
+const SECRET_LABEL='la clave de Google Finance',ENDPOINT_LABEL='la URL de Google Finance';
 const symbolOK=s=>typeof s==='string'&&/^[A-Z0-9._-]{1,16}:[A-Z0-9._-]{1,32}$/.test(s);
 const endpointOK=s=>typeof s==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,250}\/exec$/.test(s);
 const tokenOK=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const read=(k,storage=localStorage)=>{try{return storage.getItem(k)||'';}catch{return '';}};
-function settings(){let p={};try{p=JSON.parse(read(SETTINGS)||'{}')||{};}catch{}return {endpoint:endpointOK(p.endpoint)?p.endpoint:'',interval:[1,5,10,15,30].includes(p.interval)?p.interval:15,auto:p.auto!==false,remember:p.remember===true,lastAttempt:Number.isFinite(p.lastAttempt)?p.lastAttempt:0,lastSuccess:Number.isFinite(p.lastSuccess)?p.lastSuccess:0,authRejected:p.authRejected===true};}
-function save(s){localStorage.setItem(SETTINGS,JSON.stringify(s));}
-function token(){return read(TOKEN,sessionStorage)||read(TOKEN);}
-function saveToken(t,remember){if(!t){sessionStorage.removeItem(TOKEN);localStorage.removeItem(TOKEN);return;}const target=remember?localStorage:sessionStorage,other=remember?sessionStorage:localStorage;target.setItem(TOKEN,t);other.removeItem(TOKEN);}
+function settings(){let p={};try{p=JSON.parse(read(SETTINGS)||'{}')||{};}catch{}const endpoint=S.reveal(p.endpoint,ENDPOINT_LABEL);if(endpointOK(endpoint)&&!S.isEncrypted(p.endpoint)){try{localStorage.setItem(SETTINGS,JSON.stringify({...p,endpoint:S.protect(endpoint,ENDPOINT_LABEL)}));}catch{}}return {endpoint:endpointOK(endpoint)?endpoint:'',interval:[1,5,10,15,30].includes(p.interval)?p.interval:15,auto:p.auto!==false,remember:p.remember===true,lastAttempt:Number.isFinite(p.lastAttempt)?p.lastAttempt:0,lastSuccess:Number.isFinite(p.lastSuccess)?p.lastSuccess:0,authRejected:p.authRejected===true};}
+function save(s){localStorage.setItem(SETTINGS,JSON.stringify({...s,endpoint:S.protect(s.endpoint||'',ENDPOINT_LABEL)}));}
+function token(){try{return S.get(sessionStorage,TOKEN,SECRET_LABEL)||S.get(localStorage,TOKEN,SECRET_LABEL)||'';}catch{return '';}}
+function saveToken(t,remember){if(!t){sessionStorage.removeItem(TOKEN);localStorage.removeItem(TOKEN);return;}const target=remember?localStorage:sessionStorage,other=remember?sessionStorage:localStorage;S.set(target,TOKEN,t,SECRET_LABEL);other.removeItem(TOKEN);}
 // In an existing connection a missing secret must never generate a replacement.
 function draftToken(existingEndpoint,saved,draft='',generate=newToken){return tokenOK(saved)?saved:existingEndpoint?'':tokenOK(draft)?draft:generate();}
 function connectionState(s=settings(),t=token()){return !endpointOK(s.endpoint)?'new':!tokenOK(t)?'missing':s.authRejected?'rejected':'configured';}
@@ -175,5 +177,7 @@ async function convert(q,fetchedAt,cache=new Map()){
  }
  return root.Burtsa.validateQuote({...base,price:q.price,fxRate:rate,fxDate});
 }
+// Migrate any legacy plaintext secret to encrypted storage on startup.
+try{if(typeof localStorage!=='undefined'){S.get(sessionStorage,TOKEN,SECRET_LABEL);S.get(localStorage,TOKEN,SECRET_LABEL);settings();}}catch{}
 const api={eodRelay,symbolOK,endpointOK,tokenOK,settings,save,token,saveToken,newToken,draftToken,connectionState,provider,select,link,table,script,fetchQuotes,convert,normalizeResponse,direct};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GoogleQuotes=api;
 })(globalThis);

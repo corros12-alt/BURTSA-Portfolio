@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101722"><title>BURTSA Portfolio — Escritorio V3.0.5</title><link rel="icon" href="/icon.ico?v=3.0.5"><link rel="stylesheet" href="style.css?v=3.0.5">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101722"><title>BURTSA Portfolio — Escritorio V3.0.7</title><link rel="icon" href="/icon.ico?v=3.0.7"><link rel="stylesheet" href="style.css?v=3.0.7">
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><img class="brand-logo" src="logo-burtsa.png?v=3.0.5" alt="BURTSA Portfolio" width="1230" height="334"></div>
+  <div class="brand"><img class="brand-logo" src="logo-burtsa.png?v=3.0.7" alt="BURTSA Portfolio" width="1230" height="334"></div>
   <div class="side-label">GESTIÓN DE CARTERA</div>
   <nav aria-label="Menú principal">
     <button class="nav active" data-view="dashboard"><span class="nav-icon">▦</span> Panel principal</button>
@@ -23,14 +23,14 @@
   </nav>
   <div class="side-label secondary">PREFERENCIAS</div>
   <nav aria-label="Preferencias"><button class="nav" data-view="settings"><span class="nav-icon">⚙</span> Configuración</button></nav>
-  <div class="sidebar-bottom"><div class="version"><span class="version-dot"></span><div><b>Versión 3.0.5</b><span>Windows · aplicación independiente</span></div></div><button id="updateOpen" class="button ghost small update-open" type="button">Buscar actualizaciones</button><div class="side-foot">BURTSA Portfolio · V3.0.5</div></div>
+  <div class="sidebar-bottom"><div class="version"><span class="version-dot"></span><div><b>Versión 3.0.7</b><span>Windows · aplicación independiente</span></div></div><button id="updateOpen" class="button ghost small update-open" type="button">Buscar actualizaciones</button><div class="side-foot">BURTSA Portfolio · V3.0.7</div></div>
 </aside>
 <div class="workspace">
 <header class="topbar"><div class="breadcrumb"><button class="icon-btn menu-btn" id="menuToggle" aria-label="Abrir menú">☰</button><span>Mi espacio</span><span class="sep">/</span><strong id="breadcrumb">Panel principal</strong></div><div class="top-actions"><span class="manual-status" id="marketStatus"><span class="tiny-dot"></span> Cotizaciones manuales</span><button class="button primary small" id="newBuy">＋ Nueva compra</button></div></header>
 <main id="main" tabindex="-1">
   <div id="updateBanner" class="update-banner" role="status" hidden><strong id="updateBannerText"></strong><div class="update-actions"><button class="button primary small" id="updateBannerOpen">Ver actualización</button><button class="button ghost small" id="updateLater">Ahora no</button></div></div>
   <div id="modeBanner" class="mode-banner"></div>
-  <div id="driveGate" class="drive-gate" role="status" aria-live="polite"></div>
+  <div id="driveGate" class="drive-gate" role="status" aria-live="polite" hidden></div>
   <section id="dashboard" class="view"></section>
   <section id="portfolio" class="view" hidden></section>
   <section id="returns" class="view" hidden></section>
@@ -51,5 +51,5 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="restoreBackupFile" accept="application/json,.json" hidden>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
-<script src="desktop-bridge.js?v=3.0.5"></script><script src="model.js?v=3.0.5"></script><script src="market.js?v=3.0.5"></script><script src="market-ui.js?v=3.0.5"></script><script src="catalog.js?v=3.0.5"></script><script src="google.js?v=3.0.5"></script><script src="google-ui.js?v=3.0.5"></script><script src="catalog-ui.js?v=3.0.5"></script><script src="fx-ui.js?v=3.0.5"></script><script src="sales-ui.js?v=3.0.5"></script><script src="fiscal.js?v=3.0.5"></script><script src="import.js?v=3.0.5"></script><script src="dividend-auto.js?v=3.0.5"></script><script src="extras-ui.js?v=3.0.5"></script><script src="backup.js?v=3.0.5"></script><script src="qrcode.js?v=3.0.5"></script><script src="backup-ui.js?v=3.0.5"></script><script src="alerts-ui.js?v=3.0.5"></script><script src="splits-ui.js?v=3.0.5"></script><script src="returns.js?v=3.0.5"></script><script src="returns-ui.js?v=3.0.5"></script><script src="simulator.js?v=3.0.5"></script><script src="simulator-ui.js?v=3.0.5"></script><script src="updates.js?v=3.0.5"></script><script src="updates-ui.js?v=3.0.5"></script><script src="app.js?v=3.0.5"></script>
+<script src="desktop-bridge.js?v=3.0.7"></script><script src="secrets.js?v=3.0.7"></script><script src="notifications.js?v=3.0.7"></script><script src="model.js?v=3.0.7"></script><script src="market.js?v=3.0.7"></script><script src="market-ui.js?v=3.0.7"></script><script src="catalog.js?v=3.0.7"></script><script src="google.js?v=3.0.7"></script><script src="google-ui.js?v=3.0.7"></script><script src="catalog-ui.js?v=3.0.7"></script><script src="fx-ui.js?v=3.0.7"></script><script src="sales-ui.js?v=3.0.7"></script><script src="fiscal.js?v=3.0.7"></script><script src="import.js?v=3.0.7"></script><script src="dividend-auto.js?v=3.0.7"></script><script src="extras-ui.js?v=3.0.7"></script><script src="backup.js?v=3.0.7"></script><script src="qrcode.js?v=3.0.7"></script><script src="backup-ui.js?v=3.0.7"></script><script src="alerts-ui.js?v=3.0.7"></script><script src="splits-ui.js?v=3.0.7"></script><script src="returns.js?v=3.0.7"></script><script src="returns-ui.js?v=3.0.7"></script><script src="simulator.js?v=3.0.7"></script><script src="simulator-ui.js?v=3.0.7"></script><script src="updates.js?v=3.0.7"></script><script src="updates-ui.js?v=3.0.7"></script><script src="app.js?v=3.0.7"></script>
 </body></html>

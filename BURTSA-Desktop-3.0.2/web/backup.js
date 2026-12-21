@@ -1,6 +1,8 @@
 /* Automatic latest-snapshot backup helpers. No market credentials are part of a backup. */
 (function(root){'use strict';
-const PREF='burtsa.backup.drive.v28',SECRET='burtsa.backup.drive.secret.v28',DB='burtsa.safety.copies.v28',LIMIT=30,MAX_BYTES=8_000_000;
+const PREF='burtsa.backup.drive.v28',SECRET='burtsa.backup.drive.secret.v28',DB='burtsa.safety.copies.v28',HISTORY_DB='burtsa.history.copies.v1',LIMIT=30,HISTORY_LIMIT=10,MAX_BYTES=8_000_000;
+const S=root.Secrets||(typeof require==='function'?require('./secrets.js'):null)||{isEncrypted:()=>false,protect:v=>v||'',reveal:v=>v||'',get:(st,k)=>{try{return st.getItem(k)||'';}catch{return '';}},set:(st,k,v)=>st.setItem(k,v)};
+const SECRET_LABEL='la clave de copias de Drive',ENDPOINT_LABEL='la URL de copias de Drive';
 const endpointOK=x=>typeof x==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,250}\/exec$/.test(x);
 const tokenOK=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const folderOK=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(x);
@@ -9,7 +11,12 @@ const legacyNameOK=x=>typeof x==='string'&&/^BURTSA-\d{4}-\d{2}-\d{2}T\d{2}-\d{2
 const nameOK=x=>x===LATEST||legacyNameOK(x);
 const dateFromName=x=>legacyNameOK(x)?x.slice(7,17)+'T'+x.slice(18,20)+':'+x.slice(21,23)+':'+x.slice(24,26)+'.'+x.slice(27,30)+'Z':'';
 const safeDate=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x;
-function settings(){try{const p=JSON.parse(localStorage.getItem(PREF)||'{}');return {endpoint:endpointOK(p.endpoint)?p.endpoint:'',folderId:folderOK(p.folderId)?p.folderId:'',enabled:p.enabled===true,remember:p.remember===true,enabledAt:safeDate(p.enabledAt)?p.enabledAt:'',last:safeDate(p.last)?p.last:'',lastFile:typeof p.lastFile==='string'?p.lastFile.slice(0,200):'',knownCreatedAt:safeDate(p.knownCreatedAt)?p.knownCreatedAt:'',knownDigest:tokenOK(p.knownDigest)?p.knownDigest:'',dismissedCreatedAt:safeDate(p.dismissedCreatedAt)?p.dismissedCreatedAt:''};}catch{return {endpoint:'',folderId:'',enabled:false,remember:false,enabledAt:'',last:'',lastFile:'',knownCreatedAt:'',knownDigest:'',dismissedCreatedAt:''};}}
+function storedSettings(s){return {...s,endpoint:S.protect(s.endpoint||'',ENDPOINT_LABEL)};}
+// The endpoint recorded on local sync rows is stored encrypted too; legacy
+// plaintext rows still read back through reveal.
+const protectEndpoint=endpoint=>S.protect(endpoint||'',ENDPOINT_LABEL);
+const revealEndpoint=stored=>S.reveal(stored||'',ENDPOINT_LABEL);
+function settings(){try{const p=JSON.parse(localStorage.getItem(PREF)||'{}');const endpoint=S.reveal(p.endpoint,ENDPOINT_LABEL);if(endpointOK(endpoint)&&!S.isEncrypted(p.endpoint)){try{localStorage.setItem(PREF,JSON.stringify({...p,endpoint:S.protect(endpoint,ENDPOINT_LABEL)}));}catch{}}return {endpoint:endpointOK(endpoint)?endpoint:'',folderId:folderOK(p.folderId)?p.folderId:'',enabled:p.enabled===true,remember:p.remember===true,enabledAt:safeDate(p.enabledAt)?p.enabledAt:'',last:safeDate(p.last)?p.last:'',lastFile:typeof p.lastFile==='string'?p.lastFile.slice(0,200):'',knownCreatedAt:safeDate(p.knownCreatedAt)?p.knownCreatedAt:'',knownDigest:tokenOK(p.knownDigest)?p.knownDigest:'',dismissedCreatedAt:safeDate(p.dismissedCreatedAt)?p.dismissedCreatedAt:''};}catch{return {endpoint:'',folderId:'',enabled:false,remember:false,enabledAt:'',last:'',lastFile:'',knownCreatedAt:'',knownDigest:'',dismissedCreatedAt:''};}}
 // Cross-device conflict guard: remember the Drive snapshot this device last
 // saved or imported. A remote snapshot newer than that record was written by
 // another device and must never be overwritten silently. Settings written by
@@ -22,9 +29,9 @@ function remoteSuspicious(s,remoteCreatedAt){
  return !s.last||remoteCreatedAt>s.last;
 }
 function withKnown(s,meta){return {...s,knownCreatedAt:safeDate(meta?.createdAt)?meta.createdAt:'',knownDigest:tokenOK(meta?.digest)?meta.digest:'',dismissedCreatedAt:s.dismissedCreatedAt&&meta?.createdAt&&s.dismissedCreatedAt>meta.createdAt?s.dismissedCreatedAt:''};}
-function token(){try{return sessionStorage.getItem(SECRET)||localStorage.getItem(SECRET)||'';}catch{return '';}}
-function saveConnection(s,t){if(!endpointOK(s.endpoint)||!tokenOK(t)||!folderOK(s.folderId))throw Error('Conexión no válida.');const a=s.remember?localStorage:sessionStorage,b=s.remember?sessionStorage:localStorage;a.setItem(SECRET,t);b.removeItem(SECRET);localStorage.setItem(PREF,JSON.stringify(s));}
-function saveSettings(s){localStorage.setItem(PREF,JSON.stringify(s));}
+function token(){try{return S.get(sessionStorage,SECRET,SECRET_LABEL)||S.get(localStorage,SECRET,SECRET_LABEL)||'';}catch{return '';}}
+function saveConnection(s,t){if(!endpointOK(s.endpoint)||!tokenOK(t)||!folderOK(s.folderId))throw Error('Conexión no válida.');const a=s.remember?localStorage:sessionStorage,b=s.remember?sessionStorage:localStorage;S.set(a,SECRET,t,SECRET_LABEL);b.removeItem(SECRET);localStorage.setItem(PREF,JSON.stringify(storedSettings(s)));}
+function saveSettings(s){localStorage.setItem(PREF,JSON.stringify(storedSettings(s)));}
 function disconnect(){localStorage.removeItem(PREF);localStorage.removeItem(SECRET);sessionStorage.removeItem(SECRET);}
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
 function eligible(d){return !!(d.purchases?.length||d.sales?.length||d.splits?.length||d.dividends?.length||d.dividendEvents?.length||d.alerts?.length);}
@@ -38,12 +45,45 @@ function prepare(M,data,day=M.dateToday(),createdAt=new Date().toISOString(),all
 }
 async function record(p){if(!p)return null;const bytes=new TextEncoder().encode(p.body).length;return {id:await digest(p.body),ledger:await digest(p.ledger),body:p.body,day:p.day,createdAt:p.createdAt,counts:p.counts,bytes,uploaded:''};}
 function shouldCapture(last,r,force=false){return !!r&&(force||!last||last.day!==r.day||last.ledger!==r.ledger);}
-let opening=null;
-function openDB(){if(!opening)opening=new Promise((resolve,reject)=>{if(!root.indexedDB){reject(Error('El navegador no admite el historial local.'));return;}const r=root.indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('snapshots'))r.result.createObjectStore('snapshots',{keyPath:'id'});};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result);};r.onerror=()=>reject(r.error||Error('No se pudo abrir el historial local.'));r.onblocked=()=>reject(Error('El historial local está bloqueado.'));});return opening;}
-async function tx(mode,act){const db=await openDB();return new Promise((resolve,reject)=>{const t=db.transaction('snapshots',mode);let value;const request=act(t.objectStore('snapshots'));if(request)request.onsuccess=()=>value=request.result;t.oncomplete=()=>resolve(value);t.onerror=t.onabort=()=>reject(t.error||Error('No se pudo guardar la copia local.'));});}
+// Local snapshot history (rotation): at most one daily snapshot plus one
+// before important changes, keeping the newest HISTORY_LIMIT. It lives only
+// on this device, never goes to Drive and contains no credentials: the body
+// is the same portfolio snapshot format as the Drive copy. Normal operations
+// never create history snapshots.
+const HISTORY_REASONS={daily:'Instantánea diaria','before-restore':'Antes de restaurar una copia','before-import':'Antes de importar una copia','before-delete-purchase':'Antes de eliminar una compra','before-conflict-overwrite':'Copia de Drive antes de sobrescribirla','before-pairing-import':'Antes de importar por emparejamiento QR','before-reset':'Antes de vaciar la cartera'};
+async function historyRecord(p,reason){
+ if(!p||!HISTORY_REASONS[reason])return null;
+ const bytes=new TextEncoder().encode(p.body).length,bodyDigest=await digest(p.body);
+ return {id:await digest(bodyDigest+'|'+p.createdAt+'|'+reason),digest:bodyDigest,ledger:await digest(p.ledger),body:p.body,day:p.day,createdAt:p.createdAt,counts:p.counts,bytes,reason};
+}
+const historySort=(a,b)=>a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id);
+function shouldSnapshotHistory(rows,r,reason){
+ if(!r||!HISTORY_REASONS[reason])return false;
+ const ordered=[...rows].sort(historySort),latest=ordered.at(-1);
+ // Content identical to the newest snapshot is already preserved.
+ if(latest&&latest.ledger===r.ledger)return false;
+ // One daily snapshot per day at most, however often the app is opened.
+ if(reason==='daily'&&ordered.some(x=>x.reason==='daily'&&x.day===r.day))return false;
+ return true;
+}
+function pruneHistory(rows,limit=HISTORY_LIMIT){
+ const ordered=[...rows].sort(historySort);
+ return ordered.slice(0,Math.max(0,ordered.length-limit)).map(r=>r.id);
+}
+const opening={};
+function openDB(name=DB,store='snapshots'){
+ if(!opening[name])opening[name]=new Promise((resolve,reject)=>{if(!root.indexedDB){reject(Error('El navegador no admite el historial local.'));return;}const r=root.indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(store))r.result.createObjectStore(store,{keyPath:'id'});};r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();delete opening[name];};resolve(r.result);};r.onerror=()=>{delete opening[name];reject(r.error||Error('No se pudo abrir el historial local.'));};r.onblocked=()=>reject(Error('El historial local está bloqueado.'));});
+ return opening[name];
+}
+async function tx(mode,act,name=DB,store='snapshots'){const db=await openDB(name,store);return new Promise((resolve,reject)=>{const t=db.transaction(store,mode);let value;const request=act(t.objectStore(store));if(request)request.onsuccess=()=>value=request.result;t.oncomplete=()=>resolve(value);t.onerror=t.onabort=()=>reject(t.error||Error('No se pudo guardar la copia local.'));});}
 const load=()=>tx('readonly',s=>s.getAll());
 const put=r=>tx('readwrite',s=>s.put(r));
 const remove=ids=>tx('readwrite',s=>{for(const id of ids)s.delete(id);});
+// The history uses its own database so older versions keep their safety
+// queue untouched and no Drive/Apps Script change is ever needed.
+const loadHistory=()=>tx('readonly',s=>s.getAll(),HISTORY_DB,'history');
+const putHistory=r=>tx('readwrite',s=>s.put(r),HISTORY_DB,'history');
+const removeHistory=ids=>tx('readwrite',s=>{for(const id of ids)s.delete(id);},HISTORY_DB,'history');
 function prune(records){const ordered=[...records].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));let bytes=0;return ordered.filter((r,i)=>{bytes+=r.bytes||0;return i>0&&(i>=LIMIT||bytes>32_000_000);}).map(r=>r.id);}
 const filename=r=>'BURTSA-'+r.createdAt.replace(/[:.]/g,'-')+'-'+r.id.slice(0,16)+'.json';
 function script(t,version=3){
@@ -292,6 +332,8 @@ function decodePairing(text){
  }catch{throw Error('El código de emparejamiento no es válido. Escanea el QR de nuevo o pega el código completo.');}
 }
 
-const api={encodePairing,decodePairing,remoteSuspicious,withKnown,safeDate,LATEST,LIMIT,MAX_BYTES,endpointOK,tokenOK,folderOK,settings,token,saveConnection,saveSettings,disconnect,digest,eligible,prepare,record,shouldCapture,load,put,remove,prune,filename,nameOK,dateFromName,script,call,verifySnapshot};
+// Migrate any legacy plaintext secret to encrypted storage on startup.
+try{if(typeof localStorage!=='undefined'){S.get(sessionStorage,SECRET,SECRET_LABEL);S.get(localStorage,SECRET,SECRET_LABEL);settings();}}catch{}
+const api={protectEndpoint,revealEndpoint,encodePairing,decodePairing,remoteSuspicious,withKnown,safeDate,LATEST,LIMIT,HISTORY_LIMIT,HISTORY_REASONS,historyRecord,shouldSnapshotHistory,pruneHistory,historySort,loadHistory,putHistory,removeHistory,MAX_BYTES,endpointOK,tokenOK,folderOK,settings,token,saveConnection,saveSettings,disconnect,digest,eligible,prepare,record,shouldCapture,load,put,remove,prune,filename,nameOK,dateFromName,script,call,verifySnapshot};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BurtsaBackup=api;
 })(globalThis);
