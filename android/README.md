@@ -1,13 +1,13 @@
-# BURTSA Portfolio 3.0.4 — Android (código fuente)
+# BURTSA Portfolio 3.0.5 — Android (código fuente)
 
 Código fuente de la edición de Android de
 [BURTSA Portfolio](https://github.com/corros12-alt/BURTSA-Portfolio),
-correspondiente a la APK publicada en la release
-[v3.0.4-android.1](https://github.com/corros12-alt/BURTSA-Portfolio/releases/tag/v3.0.4-android.1).
-Licencia GPL-3.0.
+correspondiente a la APK 3.0.5-android.1 publicada en GitHub. Incluye el catálogo español completo, la protección
+de conflictos entre PC y móvil con la copia de Drive y la actualización
+automática de cotizaciones. Licencia GPL-3.0.
 
 Aplicación nativa mínima en Java con WebView que empaqueta la interfaz web
-3.0.4. Paquete `com.burtsa.portfolio`, versión `3.0.4-android.1`,
+3.0.5. Paquete `com.burtsa.portfolio`, versión `3.0.5-android.1`,
 Android 8.0 (API 26) o superior, único permiso Internet.
 
 ## Estructura
@@ -15,7 +15,7 @@ Android 8.0 (API 26) o superior, único permiso Internet.
 - `src/com/burtsa/portfolio/MainActivity.java` — app nativa: WebView,
   puente `window.BurtsaNative`, relay HTTPS con destinos autorizados,
   almacenamiento privado de la cartera, importación y exportaciones.
-- `assets/web/` — interfaz de BURTSA 3.0.4 con las adaptaciones de Android
+- `assets/web/` — interfaz de BURTSA 3.0.5 con las adaptaciones de Android
   (`android-bridge.js`, origen `https://burtsa.local/`, textos de
   actualizaciones).
 - `res/` y `AndroidManifest.xml` — recursos y manifiesto.
@@ -45,6 +45,6 @@ EOF
 se pueden cambiar con `JAVA_HOME` y `ANDROID_HOME`.
 
 Ten en cuenta que una APK firmada con una clave distinta no puede instalarse
-encima de la publicada conservando los datos: Android lo impide. Guarda bien
+encima de otra firmada con la clave original conservando los datos: Android lo impide. Guarda bien
 tu clave si vas a publicar actualizaciones de tu propia compilación, y no la
 subas nunca al repositorio (el `.gitignore` de esta carpeta ya la excluye).
