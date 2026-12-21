@@ -1,4 +1,4 @@
-# BURTSA Portfolio 3.0.2 · Escritorio (beta)
+# BURTSA Portfolio 3.0.2 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
 
@@ -35,7 +35,7 @@ El nuevo perfil de Electron es distinto al del navegador usado por 2.x. Las cone
 - `npm ci`, `npm test`, `npm start`.
 - `npm run dist` en Windows: genera la aplicación x64, usa el empaquetador NSIS personalizado y genera ZIP y SHA-256 en release/. No utiliza credenciales ni publica automáticamente.
 - `npm run dist:builder` es un empaquetado alternativo convencional con electron-builder. Para mantener la misma ubicación de instalación en futuras versiones oficiales, se recomienda `npm run dist`.
-- El workflow de ejemplo en github-workflow/ puede copiarse a .github/workflows/ del repositorio. Genera artefactos, no publica Releases automáticamente.
+- El workflow en .github/workflows/build-burtsa-3.yml compila la edición de Windows manualmente desde GitHub Actions. Genera artefactos, no publica Releases automáticamente. Una copia de ejemplo se conserva en github-workflow/.
 
 Interfaz web empaquetada dentro de app.asar, protocolo local burtsa://app/, IPC con aislamiento de contexto y sandbox del renderer. No hay servidor web de Windows escuchando peticiones HTTP. Se reserva el puerto 38641 exclusivamente como bloqueo de coexistencia con 2.x (cualquier conexión se cierra sin servir datos). El relay HTTPS del proceso principal valida destinos y métodos; las credenciales se envían exclusivamente al servicio que el usuario configura. Las exportaciones JSON y las copias a Drive se conservan.
 
@@ -43,6 +43,6 @@ Las actualizaciones comprueban Releases del repositorio público, verifican una 
 
 ## Pruebas y estado
 
-29 suites automatizadas (modelo, divisas, ventas FIFO, cotizaciones, Google, copias, dividendos, simulación, fiscalidad, alertas, migración, integridad de datos e IPC simulado; edición de compras y UI, copia única V3) aprobadas. Los binarios x64 se empaquetaron desde Linux con el runtime oficial Electron verificado por SHA-256 y NSIS. No fue posible iniciar la ventana Electron dentro del entorno restringido de pruebas ni ejecutar el instalador bajo Windows; valida en Windows antes de publicar como estable. Los binarios no están firmados digitalmente.
+29 suites automatizadas (modelo, divisas, ventas FIFO, cotizaciones, Google, copias, dividendos, simulación, fiscalidad, alertas, migración, integridad de datos e IPC simulado; edición de compras y UI, copia única V3) aprobadas. Los binarios x64 se empaquetaron desde Linux con el runtime oficial Electron verificado por SHA-256 y NSIS, y la edición 3.0.2 está probada en Windows. Los binarios no están firmados digitalmente.
 
 Licencia del proyecto: GNU GPL v3. Electron y Chromium incluyen sus propias licencias de terceros en el paquete.
