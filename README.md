@@ -136,7 +136,7 @@ Los datos y las claves de la versión web no se transfieren automáticamente al 
 ## Almacenamiento y privacidad
 
 - El ejecutable de escritorio guarda la cartera en el perfil de Windows, en `%LOCALAPPDATA%\BURTSA Portfolio\cartera.json`. La interfaz también utiliza almacenamiento del navegador.
-- La edición instalada y la portable del mismo PC utilizan el mismo archivo local. La portable no lleva automáticamente tus datos a otro equipo.
+- Tus datos permanecen en ese archivo local y no se llevan automáticamente a otro equipo.
 - La conexión a Google Drive permite guardar y recuperar copias en la cuenta del usuario. Mantén una copia externa verificada.
 - Las fuentes de mercado y Apps Script reciben las consultas necesarias; la copia de Drive se envía al proyecto configurado por el usuario.
 - Las claves recordadas en el navegador pueden almacenarse sin cifrado. No las compartas ni las incluyas en incidencias, commits o archivos públicos.
@@ -180,7 +180,7 @@ npm test
 npm start
 ```
 
-En Windows, `npm run dist` genera la aplicación x64, el instalador, el ZIP portable y las huellas SHA-256 en `release/`. Consulta la [documentación técnica de escritorio](BURTSA-Desktop-3.0.2/README.md). GitHub Pages por sí solo no ejecuta las pasarelas HTTP del proyecto.
+En Windows, `npm run dist` genera la aplicación x64, el instalador y las huellas SHA-256 en `release/`. Consulta la [documentación técnica de escritorio](BURTSA-Desktop-3.0.2/README.md). GitHub Pages por sí solo no ejecuta las pasarelas HTTP del proyecto.
 
 ### Estructura del repositorio
 
@@ -202,7 +202,7 @@ En Windows, `npm run dist` genera la aplicación x64, el instalador, el ZIP port
 - **[Releases](https://github.com/corros12-alt/BURTSA-Portfolio/releases)** — descargas de las versiones publicadas.
 - **[Issues](https://github.com/corros12-alt/BURTSA-Portfolio/issues)** — errores y propuestas de mejora.
 
-Si detectas un problema, indica la versión de BURTSA, la edición (web, instalada o portable), el sistema operativo y los pasos para reproducirlo. Usa datos ficticios en las capturas y ejemplos; no adjuntes tu cartera, claves ni copias reales.
+Si detectas un problema, indica la versión de BURTSA, la edición (web o instalada), el sistema operativo y los pasos para reproducirlo. Usa datos ficticios en las capturas y ejemplos; no adjuntes tu cartera, claves ni copias reales.
 
 ## Licencia y alcance
 
