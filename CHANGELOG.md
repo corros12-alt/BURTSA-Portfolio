@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 3.0.4
+
+- Resultado y rentabilidad en euros para posiciones en divisa extranjera: el valor actual se convierte con el tipo de cambio vigente y se compara con el coste en euros, incluyendo el efecto divisa, aunque falte el precio original de compra en esa divisa. La línea secundaria sigue mostrando el resultado en la divisa del valor cuando ese precio consta, y se indica el tipo de cambio aplicado y su fecha. Si no se puede obtener un cambio nuevo se usa el último conocido, señalado como tal; sin ningún cambio conocido el resultado queda en blanco.
+- Edición de Android 3.0.4 con la misma interfaz.
+- 32 suites de pruebas automatizadas superadas.
+
 ## 3.0.3
 
 - Eliminar una compra concreta (un lote) desde Mi cartera, con confirmación y recálculo de posición, coste medio y FIFO. La eliminación se bloquea si hay ventas o splits que dependan de esa compra.
