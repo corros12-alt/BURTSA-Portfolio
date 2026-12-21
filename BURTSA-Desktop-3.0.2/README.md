@@ -1,6 +1,10 @@
-# BURTSA Portfolio 3.0.5 · Escritorio
+# BURTSA Portfolio 3.0.7 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
+
+## Novedades 3.0.7: historial de copias, claves cifradas y notificaciones de alertas
+
+Historial de copias locales con rotación: una instantánea al día como máximo y otra antes de cambios importantes (importar, restaurar, eliminar una compra, sobrescribir en un conflicto o emparejar por QR), conservando las últimas 10 en cada dispositivo y restaurables desde Configuración → Copias, sin crear una copia por cada operación y sin tocar la copia única de Drive ni el Apps Script. Las claves de Drive, Google Finance y EODHD se guardan cifradas con DPAPI de Windows (Keystore en Android) y las guardadas en claro por versiones anteriores se migran automáticamente al abrir. Las alertas de precio pueden avisar con una notificación del sistema, desactivada por defecto y activable en Configuración.
 
 ## Novedades 3.0.5: catálogo completo, conflictos entre dispositivos y cotizaciones automáticas
 
