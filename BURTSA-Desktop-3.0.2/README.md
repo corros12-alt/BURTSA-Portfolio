@@ -1,6 +1,10 @@
-# BURTSA Portfolio 3.0.4 · Escritorio
+# BURTSA Portfolio 3.0.5 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
+
+## Novedades 3.0.5: catálogo completo, conflictos entre dispositivos y cotizaciones automáticas
+
+Catálogo español completado con 227 valores (continuo y BME Growth) y nuevos ETF/ETC por ISIN. Protección de conflictos: si otro dispositivo guardó una copia de Drive más reciente, BURTSA avisa antes de sobrescribirla y ofrece importarla al abrir. Actualización automática de cotizaciones al abrir y periódicamente según el proveedor.
 
 ## Novedades 3.0.4: resultado en euros en posiciones en divisa extranjera
 
@@ -32,11 +36,11 @@ El formato de cartera y perfil de Electron no cambian. Conserva una exportación
 
 ## Actualizar desde 3.0.0 o 3.0.1
 
-Guarda una copia de tu cartera, cierra BURTSA y ejecuta el nuevo instalador en la misma ubicación. No desinstales ni borres la carpeta de datos. Se conservan la cartera y el perfil de Electron con los ajustes de conexión ya existentes. Si la clave no se recordó o la sesión de Drive requiere verificación, vuelve a verificarla. En portable, extrae el paquete completo en una carpeta nueva.
+Guarda una copia de tu cartera, cierra BURTSA y ejecuta el nuevo instalador en la misma ubicación. No desinstales ni borres la carpeta de datos. Se conservan la cartera y el perfil de Electron con los ajustes de conexión ya existentes. Si la clave no se recordó o la sesión de Drive requiere verificación, vuelve a verificarla.
 
 ## Instalación y migración
 
-Windows 10/11 x64. Cierra completamente BURTSA 2.x desde Configuración → Cerrar BURTSA y exporta una copia JSON de tu cartera real. Instala BURTSA 3 (o extrae el ZIP portable completo); abre el nuevo acceso directo BURTSA Portfolio 3. La carpeta de instalación es independiente de la de 2.x. El programa utiliza el mismo archivo `%LOCALAPPDATA%\BURTSA Portfolio\cartera.json`. Antes de modificarlo crea `cartera-premigracion-3.0.0.json` si existía un archivo válido. No copies el archivo de la versión antigua encima de una cartera modificada. La carpeta de datos no se elimina al desinstalar.
+Windows 10/11 x64. Cierra completamente BURTSA 2.x desde Configuración → Cerrar BURTSA y exporta una copia JSON de tu cartera real. Instala BURTSA 3; abre el nuevo acceso directo BURTSA Portfolio 3. La carpeta de instalación es independiente de la de 2.x. El programa utiliza el mismo archivo `%LOCALAPPDATA%\BURTSA Portfolio\cartera.json`. Antes de modificarlo crea `cartera-premigracion-3.0.0.json` si existía un archivo válido. No copies el archivo de la versión antigua encima de una cartera modificada. La carpeta de datos no se elimina al desinstalar.
 
 El nuevo perfil de Electron es distinto al del navegador usado por 2.x. Las conexiones y preferencias privadas deben configurarse otra vez. En particular, vuelve a conectar tu Apps Script de Google Drive y de Google Finance (y EODHD si lo usas). Las copias del Drive permanecen allí. Si tu cartera no aparece, no añadas operaciones todavía; comprueba el archivo local o restaura una copia verificada.
 
