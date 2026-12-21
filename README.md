@@ -147,7 +147,10 @@ Los datos y las claves de la versión web no se transfieren automáticamente al 
 
 El repositorio incluye dos formas de ejecutar el proyecto.
 
-### Versión web local
+### Versión web local (histórica, 2.16.2)
+
+> [!WARNING]
+> La raíz del repositorio conserva la versión web antigua 2.16.2, sin edición de compras ni copia única en Drive. La versión vigente es la 3.0.2 de escritorio y Android de la sección de descargas. Esta modalidad se mantiene solo como referencia histórica.
 
 Requiere [Node.js 22 o superior](https://nodejs.org/).
 
@@ -188,7 +191,9 @@ En Windows, `npm run dist` genera la aplicación x64, el instalador, el ZIP port
 | `worker/` | Servicio HTTP y conexiones a fuentes de mercado |
 | `scripts/` | Construcción y servidor local de la edición web |
 | `tests/` | Pruebas automatizadas de la edición web |
-| `BURTSA-Desktop-3.0.2/` | Edición de escritorio Electron, instalador y pruebas |
+| `BURTSA-Desktop-3.0.2/` | Edición de escritorio Electron vigente, instalador y pruebas |
+| `desktop/` | Ediciones de escritorio antiguas (2.16.2, 2.17.0 y 2.18.0), históricas |
+| `android/` | Código fuente de la edición de Android e instrucciones de recompilación |
 | `apps-script/` | Configuración de los servicios personales de Google |
 | `docs/` | Documentación del proyecto |
 
