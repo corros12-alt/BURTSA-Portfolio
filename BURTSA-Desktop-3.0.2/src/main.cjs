@@ -2,7 +2,7 @@
 const {app,BrowserWindow,dialog,ipcMain,protocol,shell}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),net=require('node:net');
 const {makeStorage}=require('./storage.cjs'),{relay}=require('./relay.cjs');
-const VERSION='3.0.4',BASE='burtsa://app/',WEB=path.join(__dirname,'..','web');
+const VERSION='3.0.5',BASE='burtsa://app/',WEB=path.join(__dirname,'..','web');
 const dir=process.platform==='win32'?path.join(process.env.LOCALAPPDATA||app.getPath('appData'),'BURTSA Portfolio'):path.join(app.getPath('userData'),'BURTSA Portfolio');
 fs.mkdirSync(dir,{recursive:true});
 app.setPath('userData',path.join(dir,'ElectronProfile'));
