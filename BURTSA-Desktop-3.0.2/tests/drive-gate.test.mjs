@@ -12,8 +12,23 @@ const B={...Base,settings:()=>({...prefs}),token:()=>key,saveSettings:s=>prefs={
  if(action==='list')return {ok:true,version:3,folderId,copies:[],cursor:''};
  assert.equal(action,'save');assert.equal(c.folderId,folderId);if(failSave)throw Error('offline');saves.push(r.id);return {ok:true,name:Base.LATEST,digest:r.id};
 }};
-const ctx=vm.createContext({BurtsaBackup:B,M,state,ledgerTrusted:true,$:()=>null,$$:()=>[],toast(){},queueMicrotask,console});
+const gate={hidden:true,innerHTML:'',className:'drive-gate'};
+const ctx=vm.createContext({BurtsaBackup:B,M,state,ledgerTrusted:true,$:s=>s==='#driveGate'?gate:null,$$:()=>[],toast(){},queueMicrotask,console,esc:v=>String(v??''),btn:(label,action,style='ghost')=>`<button class="button ${style}" data-action="${action}">${label}</button>`,marketTime:v=>String(v)});
+// Browser load order: extras-ui.js (which defines historyRows()) runs before
+// backup-ui.js in the same global scope. A same-named top-level declaration in
+// backup-ui.js is a SyntaxError that silently kills the whole Drive gate,
+// leaving the empty brown band Kepa saw in 3.0.7.
+vm.runInContext(await readFile(new URL('../web/extras-ui.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(await readFile(new URL('../web/backup-ui.js',import.meta.url),'utf8'),ctx);
+assert.equal(typeof ctx.renderDriveGate,'function','backup-ui.js must load after extras-ui.js');
+assert.equal(typeof ctx.historyRows,'function','extras historyRows() must survive');
+{
+ const run=s=>vm.runInContext(s,ctx);
+ assert.equal(gate.hidden,true,'gate starts hidden until it has content');
+ run('renderDriveGate()');
+ assert.equal(gate.hidden,false,'gate shows once rendered');
+ assert.match(gate.innerHTML,/Cartera personal en solo lectura/,'gate renders real content, not an empty band');
+}
 const run=s=>vm.runInContext(s,ctx);
 assert.equal(run('driveWritable()'),false);
 assert.equal(run("driveAllowsAction('add')"),false);

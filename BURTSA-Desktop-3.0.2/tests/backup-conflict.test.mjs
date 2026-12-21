@@ -22,9 +22,9 @@ const known=await snapshot(1,day+'T08:00:00.000Z');
 const remote1=await snapshot(2,day+'T09:00:00.000Z');
 const tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10);
 const remote2=await snapshot(3,tomorrow+'T10:00:00.000Z');
-let remote=remote1,saves=[],records=new Map(),prefs={endpoint,folderId,enabled:true,enabledAt:day+'T07:00:00.000Z',last:day+'T08:01:00.000Z',lastFile:Base.LATEST,knownCreatedAt:known.createdAt,knownDigest:known.id,dismissedCreatedAt:''};
+let remote=remote1,saves=[],records=new Map(),history=new Map(),prefs={endpoint,folderId,enabled:true,enabledAt:day+'T07:00:00.000Z',last:day+'T08:01:00.000Z',lastFile:Base.LATEST,knownCreatedAt:known.createdAt,knownDigest:known.id,dismissedCreatedAt:''};
 const state={mode:'real',real:M.normalize(M.demo())};
-const B={...Base,settings:()=>({...prefs}),token:()=>key,saveSettings:s=>prefs={...s},load:async()=>[...records.values()],put:async r=>records.set(r.id,{...r}),remove:async ids=>ids.forEach(id=>records.delete(id)),call:async(c,action,r)=>{
+const B={...Base,settings:()=>({...prefs}),token:()=>key,saveSettings:s=>prefs={...s},load:async()=>[...records.values()],put:async r=>records.set(r.id,{...r}),remove:async ids=>ids.forEach(id=>records.delete(id)),loadHistory:async()=>[...history.values()],putHistory:async r=>history.set(r.id,{...r}),removeHistory:async ids=>ids.forEach(id=>history.delete(id)),call:async(c,action,r)=>{
  if(action==='test')return {ok:true,version:3,folderId};
  if(action==='list')return {ok:true,version:3,folderId,copies:remote?[{fileId:'remote-file-id-1234',name:Base.LATEST,bytes:remote.bytes,createdAt:remote.createdAt}]:[],cursor:''};
  if(action==='read')return {ok:true,version:3,folderId,fileId:r.fileId,name:r.name,body:remote.body,digest:remote.id,createdAt:remote.createdAt};
@@ -64,6 +64,7 @@ await run("backupResolveConflict('overwrite')");
 assert.ok(confirmFn,'overwrite asks for explicit confirmation');
 await confirmFn();await run('backupDrainTask');
 assert.equal(saves.length,1);
+assert.ok([...history.values()].some(r=>r.reason==='before-conflict-overwrite'&&JSON.parse(r.body).data.purchases[0].fee===remote1.data.purchases[0].fee),'overwritten Drive copy kept in local history');
 assert.equal(run('backupConflictInfo'),null);
 assert.equal(prefs.knownDigest,saves[0]);
 assert.equal(run('backupPending(B.settings()).length'),0);
