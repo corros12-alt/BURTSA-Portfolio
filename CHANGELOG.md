@@ -1,5 +1,19 @@
 # Historial de versiones
 
+## 3.0.7
+
+- Corrección: la banda de estado de Drive podía aparecer vacía en Mi cartera por una colisión de nombres interna (`historyRows`) introducida con el historial de copias; las instantáneas locales pasan a usar `snapshotRows` y la banda permanece oculta hasta tener contenido.
+- Edición de Android 3.0.7 con la misma interfaz.
+- 38 suites de pruebas automatizadas superadas.
+
+## 3.0.6
+
+- Historial de copias locales con rotación: una instantánea al día como máximo y otra antes de cambios importantes (importar, restaurar, eliminar una compra, sobrescribir en un conflicto o emparejar por QR), conservando las últimas 10 en cada dispositivo, restaurables desde Configuración → Copias. Sin tocar la copia única de Drive ni el Apps Script.
+- Claves cifradas con la protección del sistema: las conexiones de Drive, Google Finance y EODHD se guardan cifradas (DPAPI en Windows, Keystore en Android) y las guardadas en claro por versiones anteriores se migran automáticamente al abrir.
+- Notificaciones de alertas de precio en el sistema (Windows y Android), desactivadas por defecto y activables en Configuración, agrupadas y sin repetirse en cada refresco.
+- Edición de Android 3.0.6 con la misma interfaz.
+- 38 suites de pruebas automatizadas superadas.
+
 ## 3.0.5
 
 - Catálogo español completado: 227 valores (122 del mercado continuo y 105 de BME Growth), con Reig Jofre y correcciones de ISIN de Aena y Ferrovial.
