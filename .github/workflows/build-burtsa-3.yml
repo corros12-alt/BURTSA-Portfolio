@@ -1,0 +1,36 @@
+name: Compilar BURTSA 3 para Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: BURTSA-Desktop-3.0.2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: BURTSA-Desktop-3.0.2/package-lock.json
+      - name: Instalar NSIS
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          if (!(Test-Path $nsis)) { throw 'No se encontró makensis.exe' }
+          "MAKENSIS_PATH=$nsis" >> $env:GITHUB_ENV
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BURTSA-Windows-x64
+          path: |
+            BURTSA-Desktop-3.0.2/release/BURTSA-Setup-*-Windows-x64.exe
+            BURTSA-Desktop-3.0.2/release/BURTSA-Portable-*-Windows-x64.zip
+            BURTSA-Desktop-3.0.2/release/SHA256SUMS-BURTSA-*.txt
+          if-no-files-found: error
