@@ -47,7 +47,7 @@ assert.match(render,/data-action="edit" data-id="first"/);assert.match(render,/d
 // The selection list also includes lots that are fully sold.
 book=M.normalize({...book,sales:[sale('sale',10)]});
 vm.runInContext("openPurchaseEditor('BBVA.MC')",ctx);
-assert.match(title,/Editar compras/);assert.match(captured,/data-id="first"/);assert.match(captured,/data-id="second"/);assert.doesNotMatch(captured,/data-action="delete"/);
+assert.match(title,/Editar compras/);assert.match(captured,/data-id="first"/);assert.match(captured,/data-id="second"/);assert.match(captured,/data-action="delete" data-id="first"/);
 // Editing uses the original (10), not the remaining (0).
 form={ticker:{addEventListener(){}},onsubmit:null};
 values={...book.purchases[0],price:7,fee:1,currency:'EUR',quote:''};
