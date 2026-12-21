@@ -7,7 +7,7 @@
   <p>Gestor personal de acciones, ETF y otros productos cotizados. Registra tus operaciones, sigue los precios de mercado y conoce la rentabilidad de tus inversiones desde un único lugar.</p>
 
   <p>
-    <a href="https://github.com/corros12-alt/BURTSA-Portfolio/releases/tag/v3.0.2-desktop.1"><img alt="Versión 3.0.2" src="https://img.shields.io/badge/versi%C3%B3n-3.0.2-10b981"></a>
+    <a href="https://github.com/corros12-alt/BURTSA-Portfolio/releases/tag/v3.0.3-desktop.1"><img alt="Versión 3.0.3" src="https://img.shields.io/badge/versi%C3%B3n-3.0.3-10b981"></a>
     <img alt="Windows 10 y 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4">
     <a href="LICENSE"><img alt="Licencia GPL-3.0" src="https://img.shields.io/badge/licencia-GPL--3.0-blue"></a>
     <img alt="Idioma español" src="https://img.shields.io/badge/idioma-espa%C3%B1ol-64748b">
@@ -26,25 +26,26 @@
 
 ## Descargas
 
-**BURTSA Portfolio 3.0.2 — edición de escritorio**  
+**BURTSA Portfolio 3.0.3 — edición de escritorio**  
 Aplicación de escritorio independiente basada en Electron: incluye su propio Chromium y Node.js, sin necesidad de abrir Edge, Chrome ni el sitio web de BURTSA. Para Windows 10 y 11 de 64 bits. No requiere instalar Node.js.
 
-Novedades de la 3.0.2:
+Novedades de la 3.0.3:
 
-- Edición de compras previamente registradas, con recálculo automático de posiciones, rentabilidad y resultados FIFO.
+- Eliminar una compra concreta (un lote) desde Mi cartera, con confirmación y recálculo de posición, coste medio y FIFO. La eliminación se bloquea si hay ventas o splits que dependan de esa compra.
+- Emparejamiento con QR para conectar el móvil sin teclear la URL ni la clave de copias: en el PC, Configuración → Conectar otro dispositivo; escanea el QR con la cámara y BURTSA en Android importa automáticamente tu última copia de Drive.
 - Copia única automática en Google Drive: sobrescribe la copia anterior sin acumular archivos, con recuperación de copias de seguridad.
 - Comprobación automática de nuevas versiones en GitHub.
-- Probada en Windows y con 29 suites de pruebas automatizadas superadas.
+- Probada en Windows y con 31 suites de pruebas automatizadas superadas.
 
 | Edición | Descripción | Descarga |
 |---|---|---|
-| 🖥️ **Instalador** | Instala BURTSA en tu equipo y crea un acceso directo en el menú Inicio. | **[Descargar EXE](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-Setup-3.0.2-Windows-x64.exe)** |
-| 📦 **Portable** | Descomprime el ZIP y abre BURTSA.exe, sin instalación. | **[Descargar ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-Portable-3.0.2-Windows-x64.zip)** |
-| 💻 Código fuente de escritorio | Para consultar, modificar o compilar el proyecto. | [Código fuente ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-Desktop-3.0.2-Codigo.zip) |
-| 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/Manual-BURTSA-3.0.2.txt) |
-| ☁️ Apps Script de copias V3 | Código del proyecto de copias de seguridad de Google Drive. | [BURTSA-AppsScript-Copias-V3.gs](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-AppsScript-Copias-V3.gs) |
-| 🔐 Integridad | Huellas SHA-256 de los archivos de la release. | [SHA256SUMS](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/SHA256SUMS-BURTSA-3.0.2.txt) |
-| 📱 **Android** | Aplicación para Android 8.0 o superior, con la misma interfaz 3.0.2. Instalación manual, fuera de Google Play. | **[Descargar APK](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-android.1/BURTSA-Portfolio-3.0.2-android.apk)** |
+| 🖥️ **Instalador** | Instala BURTSA en tu equipo y crea un acceso directo en el menú Inicio. | **[Descargar EXE](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/BURTSA-Setup-3.0.3-Windows-x64.exe)** |
+| 📦 **Portable** | Descomprime el ZIP y abre BURTSA.exe, sin instalación. | **[Descargar ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/BURTSA-Portable-3.0.3-Windows-x64.zip)** |
+| 💻 Código fuente de escritorio | Para consultar, modificar o compilar el proyecto. | [Código fuente ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/BURTSA-Desktop-3.0.3-Codigo.zip) |
+| 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/Manual-BURTSA-3.0.3.txt) |
+| ☁️ Apps Script de copias V3 | Código del proyecto de copias de seguridad de Google Drive. | [BURTSA-AppsScript-Copias-V3.gs](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/BURTSA-AppsScript-Copias-V3.gs) |
+| 🔐 Integridad | Huellas SHA-256 de los archivos de la release. | [SHA256SUMS](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/SHA256SUMS-BURTSA-3.0.3.txt) |
+| 📱 **Android** | Aplicación para Android 8.0 o superior, con la misma interfaz 3.0.3. Instalación manual, fuera de Google Play. | **[Descargar APK](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-android.1/BURTSA-Portfolio-3.0.3-android.apk)** |
 
 **[Ver todas las versiones publicadas →](https://github.com/corros12-alt/BURTSA-Portfolio/releases)**
 
@@ -53,19 +54,18 @@ Novedades de la 3.0.2:
 
 ### Android: instalación y puesta en marcha
 
-La edición de Android (`3.0.2-android.1`) requiere Android 8.0 o superior, solo pide permiso de Internet y se instala manualmente, porque no está publicada en Google Play.
+La edición de Android (`3.0.3-android.1`) requiere Android 8.0 o superior, solo pide permiso de Internet y se instala manualmente, porque no está publicada en Google Play.
 
 1. Descarga la APK desde la tabla anterior, directamente en el móvil o pasándola desde el PC.
 2. Ábrela. Android pedirá permitir «instalar aplicaciones desconocidas» para la app desde la que la abras (Archivos, Chrome…): actívalo solo para esa app.
 3. Instala y abre **BURTSA Portfolio**. Puedes explorarla primero con la cartera de demostración, sin introducir datos personales.
-4. Para usar tu cartera real, elige una de estas dos vías:
-   - **Copia JSON:** en el PC, **Configuración → Descargar copia JSON**; en el móvil, **Configuración → Importar copia JSON** y elige el archivo.
-   - **Google Drive:** en el móvil, configura la misma conexión de copias (Apps Script V3) que en el escritorio y restaura la copia única de Drive.
+4. Para usar tu cartera real, la vía más fácil es el **emparejamiento con QR**: en el PC abre **Configuración → Conectar otro dispositivo** y escanea el código QR con la cámara del móvil. BURTSA se abrirá en Android, guardará la conexión de copias e importará automáticamente tu última copia de Drive, sin teclear la URL ni la clave. Trata ese QR como una contraseña: no compartas capturas y cierra la ventana del PC tras escanear. Si la cámara no lo reconoce, copia el código en el PC y pégalo en el móvil en **Configuración → Conectar con código**.
+   - Alternativas: **copia JSON** (en el PC, **Configuración → Descargar copia JSON**; en el móvil, **Configuración → Importar copia JSON**) o configurar a mano la conexión de copias de Google Drive y restaurar la copia única.
 5. Configura las cotizaciones en el móvil desde **Configuración**, con tu propio Apps Script de Google Finance o tu clave de EODHD. Las claves del PC no se transfieren solas.
 
 Ten en cuenta que la cartera del móvil es independiente de la del PC y no se sincroniza automáticamente. Si usas la copia única de Drive desde ambos equipos, la última versión guardada sobrescribe la anterior: restaura antes de editar en el segundo equipo. Las actualizaciones de Android también son manuales: instala la APK nueva encima de la anterior y los datos se conservan; antes, descarga una copia JSON por seguridad. Desinstalar la app borra su cartera local si no tienes copia en Drive o un JSON exportado.
 
-Huella SHA-256 de la APK: `b0a87a6feaec861fba4dbffe6e5b2ccbf73e74a5c5ee64d17d794850ddc12c16`.
+Huella SHA-256 de la APK: `095e3b5348f1d76fda592d10576a7a042c7a8e91e37f926f745745fd8d1909a9`.
 
 El código fuente de la edición de Android está en la carpeta [`android/`](android/), con instrucciones para recompilar la APK con tu propia clave de firma.
 
@@ -99,7 +99,7 @@ Es un gestor de seguimiento y registro, **no un bróker**. No realiza órdenes d
 
 **Portable:** extrae todos los archivos del ZIP y abre BURTSA.exe.
 
-BURTSA 3.0.2 es una aplicación de escritorio independiente basada en Electron: se abre en su propia ventana, sin necesidad de Edge, Chrome ni ningún navegador.
+BURTSA 3.0.3 es una aplicación de escritorio independiente basada en Electron: se abre en su propia ventana, sin necesidad de Edge, Chrome ni ningún navegador.
 
 ### 2. Protege tu cartera con Google Drive
 
@@ -150,7 +150,7 @@ El repositorio incluye dos formas de ejecutar el proyecto.
 ### Versión web local (histórica, 2.16.2)
 
 > [!WARNING]
-> La raíz del repositorio conserva la versión web antigua 2.16.2, sin edición de compras ni copia única en Drive. La versión vigente es la 3.0.2 de escritorio y Android de la sección de descargas. Esta modalidad se mantiene solo como referencia histórica.
+> La raíz del repositorio conserva la versión web antigua 2.16.2, sin edición de compras ni copia única en Drive. La versión vigente es la 3.0.3 de escritorio y Android de la sección de descargas. Esta modalidad se mantiene solo como referencia histórica.
 
 Requiere [Node.js 22 o superior](https://nodejs.org/).
 

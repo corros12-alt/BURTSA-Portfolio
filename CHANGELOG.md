@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## 3.0.3
+
+- Eliminar una compra concreta (un lote) desde Mi cartera, con confirmación y recálculo de posición, coste medio y FIFO. La eliminación se bloquea si hay ventas o splits que dependan de esa compra.
+- Emparejamiento con QR para conectar el móvil: en el PC, Configuración → Conectar otro dispositivo muestra un código QR generado localmente; al escanearlo con la cámara, BURTSA en Android guarda la conexión de copias e importa automáticamente la última copia de Drive, sin teclear la URL ni la clave. El QR contiene la conexión de copias: trátalo como una contraseña y no compartas capturas. También se puede pegar el código manualmente en Configuración → Conectar con código.
+- Edición de Android 3.0.3 con la misma interfaz, esquema burtsa://connect e importación automática al conectar.
+- 31 suites de pruebas automatizadas superadas.
+
 ## 3.0.2
 
 - Aplicación de escritorio independiente basada en Electron para Windows 10 y 11 de 64 bits, sin necesidad de abrir Edge, Chrome ni el sitio web de BURTSA.
