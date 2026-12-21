@@ -23,7 +23,7 @@ let active=0;
 async function relay(r){
  const u=validateRelay(r);if(active>=12)throw Error('Demasiadas consultas simultáneas.');active++;
  try{return await new Promise((resolve,reject)=>{
-  const headers={'Accept':r.accept,'User-Agent':'BURTSA-Portfolio/3.0.3','Accept-Encoding':'identity'};
+  const headers={'Accept':r.accept,'User-Agent':'BURTSA-Portfolio/3.0.4','Accept-Encoding':'identity'};
   if(r.method==='POST'){headers['Content-Type']=r.type;headers['Content-Length']=Buffer.byteLength(r.body);}
   const request=https.request(u,{method:r.method,headers},res=>{
    let n=0;const chunks=[];res.on('data',b=>{n+=b.length;if(n>17_000_000){request.destroy(Error('Respuesta demasiado grande.'));return;}chunks.push(b);});
