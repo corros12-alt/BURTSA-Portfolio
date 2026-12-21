@@ -44,11 +44,28 @@ Novedades de la 3.0.2:
 | 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/Manual-BURTSA-3.0.2.txt) |
 | ☁️ Apps Script de copias V3 | Código del proyecto de copias de seguridad de Google Drive. | [BURTSA-AppsScript-Copias-V3.gs](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/BURTSA-AppsScript-Copias-V3.gs) |
 | 🔐 Integridad | Huellas SHA-256 de los archivos de la release. | [SHA256SUMS](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-desktop.1/SHA256SUMS-BURTSA-3.0.2.txt) |
+| 📱 **Android** | Aplicación para Android 8.0 o superior, con la misma interfaz 3.0.2. Instalación manual, fuera de Google Play. | **[Descargar APK](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.2-android.1/BURTSA-Portfolio-3.0.2-android.apk)** |
 
 **[Ver todas las versiones publicadas →](https://github.com/corros12-alt/BURTSA-Portfolio/releases)**
 
 > [!IMPORTANT]
 > Si actualizas desde una versión anterior, guarda primero una copia de seguridad de tu cartera. Para las copias en Google Drive es necesario actualizar el proyecto de Apps Script a la versión V3 desde la configuración de BURTSA. El instalador no dispone todavía de firma digital de código: comprueba los archivos con las huellas SHA-256 y no desactives las protecciones de tu sistema.
+
+### Android: instalación y puesta en marcha
+
+La edición de Android (`3.0.2-android.1`) requiere Android 8.0 o superior, solo pide permiso de Internet y se instala manualmente, porque no está publicada en Google Play.
+
+1. Descarga la APK desde la tabla anterior, directamente en el móvil o pasándola desde el PC.
+2. Ábrela. Android pedirá permitir «instalar aplicaciones desconocidas» para la app desde la que la abras (Archivos, Chrome…): actívalo solo para esa app.
+3. Instala y abre **BURTSA Portfolio**. Puedes explorarla primero con la cartera de demostración, sin introducir datos personales.
+4. Para usar tu cartera real, elige una de estas dos vías:
+   - **Copia JSON:** en el PC, **Configuración → Descargar copia JSON**; en el móvil, **Configuración → Importar copia JSON** y elige el archivo.
+   - **Google Drive:** en el móvil, configura la misma conexión de copias (Apps Script V3) que en el escritorio y restaura la copia única de Drive.
+5. Configura las cotizaciones en el móvil desde **Configuración**, con tu propio Apps Script de Google Finance o tu clave de EODHD. Las claves del PC no se transfieren solas.
+
+Ten en cuenta que la cartera del móvil es independiente de la del PC y no se sincroniza automáticamente. Si usas la copia única de Drive desde ambos equipos, la última versión guardada sobrescribe la anterior: restaura antes de editar en el segundo equipo. Las actualizaciones de Android también son manuales: instala la APK nueva encima de la anterior y los datos se conservan; antes, descarga una copia JSON por seguridad. Desinstalar la app borra su cartera local si no tienes copia en Drive o un JSON exportado.
+
+Huella SHA-256 de la APK: `b0a87a6feaec861fba4dbffe6e5b2ccbf73e74a5c5ee64d17d794850ddc12c16`.
 
 ## ¿Qué es BURTSA?
 
