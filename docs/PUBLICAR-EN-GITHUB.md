@@ -1,15 +1,35 @@
-# Publicación en GitHub Desktop (Windows)
+# Publicar una versión de BURTSA en GitHub
 
-Este paquete incluye un repositorio Git nuevo, con una única confirmación inicial y sin servidor remoto. No contiene el historial ni identificadores del alojamiento anterior.
+El repositorio ya es público y está bajo licencia GPL-3.0. Esta es la lista
+de comprobación para publicar una versión nueva.
 
-1. Extrae el ZIP en una carpeta de trabajo, por ejemplo Documentos/GitHub.
-2. Abre GitHub Desktop, inicia sesión y selecciona File > Add local repository.
-3. Pulsa Choose y selecciona la carpeta BURTSA-Portfolio extraída (la que contiene README.md y la carpeta oculta .git).
-4. Pulsa Add repository.
-5. Pulsa Publish repository. Elige el nombre BURTSA-Portfolio y una descripción.
-6. Mantén Keep this code private durante la preparación, revisión de privacidad y elección de licencia. Una vez decidido que el código puede ser público, puedes cambiar su visibilidad.
-7. Pulsa Publish Repository. Puedes consultar el resultado utilizando Repository > View on GitHub.
+## Antes de publicar
 
-Para actualizar el repositorio en el futuro, añade los cambios en la misma carpeta, revisa los archivos que aparecen en Changes, escribe un resumen, crea el commit y pulsa Push origin. Una actualización de la web alojada no se sincroniza automáticamente con este repositorio independiente.
+1. Sube la versión en el código y en la documentación: `package.json` de la
+   edición correspondiente, README principal, CHANGELOG y manual.
+2. Ejecuta las pruebas de la edición que publiques y comprueba que pasan.
+3. Compila los binarios (instalador y portable de Windows, o APK de Android)
+   y genera las huellas SHA-256 en formato estándar, una por línea:
+   `huella  nombre-del-archivo`, sin comas, para que `sha256sum -c` lo acepte.
+4. Revisa que ningún archivo contenga claves, tokens, URLs privadas de
+   Apps Script ni datos de cartera. La clave de firma de Android nunca se
+   sube al repositorio ni a la release.
 
-Antes de publicar una versión pública, revisa que no existan datos personales y elige una licencia. GitHub aloja el código, pero no convierte por sí solo BURTSA en una aplicación web con servidor ni en un instalador para Windows.
+## Crear la release
+
+1. Etiqueta con el patrón de la edición: `vX.Y.Z-desktop.N` para escritorio
+   y `vX.Y.Z-android.N` para Android.
+2. Título claro, por ejemplo «BURTSA Portfolio 3.0.2 — Android».
+3. Notas con las novedades y, si la instalación no es trivial, el tutorial
+   de instalación y puesta en marcha.
+4. Adjunta los binarios, el código fuente cuando corresponda, el manual,
+   el Apps Script de copias si cambia, y el archivo SHA256SUMS.
+5. Marca la release como *prerelease* mientras la versión no se considere
+   estable; quita la marca cuando lo sea, y unifica el mensaje en el README.
+
+## Después de publicar
+
+1. Actualiza los enlaces de descarga del README principal a la nueva release.
+2. Comprueba en la página pública que los enlaces descargan y que el
+   tutorial se lee bien.
+3. Añade la entrada correspondiente al CHANGELOG si no estaba.
