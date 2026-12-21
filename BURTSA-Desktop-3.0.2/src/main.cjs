@@ -1,8 +1,8 @@
 'use strict';
-const {app,BrowserWindow,dialog,ipcMain,protocol,shell}=require('electron');
+const {app,BrowserWindow,dialog,ipcMain,Notification,protocol,safeStorage,shell}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),net=require('node:net');
 const {makeStorage}=require('./storage.cjs'),{relay}=require('./relay.cjs');
-const VERSION='3.0.5',BASE='burtsa://app/',WEB=path.join(__dirname,'..','web');
+const VERSION='3.0.7',BASE='burtsa://app/',WEB=path.join(__dirname,'..','web');
 const dir=process.platform==='win32'?path.join(process.env.LOCALAPPDATA||app.getPath('appData'),'BURTSA Portfolio'):path.join(app.getPath('userData'),'BURTSA Portfolio');
 fs.mkdirSync(dir,{recursive:true});
 app.setPath('userData',path.join(dir,'ElectronProfile'));
@@ -50,6 +50,22 @@ async function start(){
  sync('load',()=>store.load());
  sync('save',raw=>store.save(raw));
  sync('backup',()=>store.backupForUpdate());
+ // Connection secrets are encrypted at rest with the OS key store (DPAPI on
+ // Windows). Only ciphertext reaches web storage; see web/secrets.js.
+ sync('secret-available',()=>safeStorage.isEncryptionAvailable());
+ sync('secret-encrypt',plain=>{if(typeof plain!=='string'||!plain||plain.length>4096)throw Error('Secreto no válido.');if(!safeStorage.isEncryptionAvailable())throw Error('Cifrado del sistema no disponible.');return safeStorage.encryptString(plain).toString('base64');});
+ sync('secret-decrypt',cipher=>{if(typeof cipher!=='string'||!cipher||cipher.length>8192||!/^[A-Za-z0-9+/=]+$/.test(cipher))throw Error('Secreto cifrado no válido.');if(!safeStorage.isEncryptionAvailable())throw Error('Cifrado del sistema no disponible.');return safeStorage.decryptString(Buffer.from(cipher,'base64'));});
+ // System notifications for triggered price alerts (opt-in in the web
+ // layer; no extra permission on desktop). Clicking focuses BURTSA and
+ // opens the alerts view. Windows may still mute them from its settings.
+ sync('notification-status',()=>Notification.isSupported()?'granted':'unavailable');
+ sync('notify-alerts',(title,body,tag)=>{
+  if(typeof title!=='string'||!title||title.length>120||typeof body!=='string'||!body||body.length>600||typeof tag!=='string'||!/^[a-z0-9-]{1,40}$/.test(tag))throw Error('Notificación no válida.');
+  if(!Notification.isSupported())return false;
+  const n=new Notification({title,body,icon:path.join(WEB,'logo-burtsa.png')});
+  n.on('click',()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus();win.webContents.send('burtsa:open-alerts');}});
+  n.show();return true;
+ });
  asyncHandler('open-data',async()=>{const error=await shell.openPath(dir);if(error)throw Error('No se pudo abrir la carpeta local.');});
  asyncHandler('quit',()=>{setTimeout(()=>app.quit(),100);});
  asyncHandler('relay',relay);
