@@ -40,7 +40,6 @@ Novedades de la 3.0.3:
 | Edición | Descripción | Descarga |
 |---|---|---|
 | 🖥️ **Instalador** | Instala BURTSA en tu equipo y crea un acceso directo en el menú Inicio. | **[Descargar EXE](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/BURTSA-Setup-3.0.3-Windows-x64.exe)** |
-| 📦 **Portable** | Descomprime el ZIP y abre BURTSA.exe, sin instalación. | **[Descargar ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/BURTSA-Portable-3.0.3-Windows-x64.zip)** |
 | 💻 Código fuente de escritorio | Para consultar, modificar o compilar el proyecto. | [Código fuente ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/BURTSA-Desktop-3.0.3-Codigo.zip) |
 | 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/Manual-BURTSA-3.0.3.txt) |
 | ☁️ Apps Script de copias V3 | Código del proyecto de copias de seguridad de Google Drive. | [BURTSA-AppsScript-Copias-V3.gs](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.3-desktop.1/BURTSA-AppsScript-Copias-V3.gs) |
@@ -97,7 +96,6 @@ Es un gestor de seguimiento y registro, **no un bróker**. No realiza órdenes d
 
 **Instalador:** descarga el EXE de la sección anterior y sigue el asistente de instalación.
 
-**Portable:** extrae todos los archivos del ZIP y abre BURTSA.exe.
 
 BURTSA 3.0.3 es una aplicación de escritorio independiente basada en Electron: se abre en su propia ventana, sin necesidad de Edge, Chrome ni ningún navegador.
 
