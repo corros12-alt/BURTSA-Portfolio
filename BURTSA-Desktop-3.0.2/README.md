@@ -1,6 +1,12 @@
-# BURTSA Portfolio 3.0.2 · Escritorio
+# BURTSA Portfolio 3.0.3 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
+
+## Novedades 3.0.3: eliminar una compra y emparejamiento con QR
+
+Botón **Eliminar** junto a **Editar** en cada lote de Mi cartera y en la lista de compras del valor, para quitar por completo una compra introducida por error. Pide confirmación identificando la compra, recalcula posición, coste medio y FIFO, y bloquea la eliminación si las ventas o splits existentes quedarían incompatibles. No toca ventas, dividendos ni alertas.
+
+Emparejamiento con QR: en Configuración, «Conectar otro dispositivo» muestra un código QR generado localmente en el PC con la conexión de copias. Al escanearlo con la cámara del móvil, BURTSA en Android guarda la conexión e importa automáticamente la última copia de Drive. El QR contiene la conexión de copias, así que debe tratarse como una contraseña: no compartas capturas y cierra la ventana tras escanear. La clave no va en ningún paquete ni en el repositorio; solo en esa imagen generada en tu PC. Alternativa manual: copiar el código y pegarlo en el móvil en Configuración → Conectar con código.
 
 ## Novedades 3.0.2: copia única en Drive
 
@@ -11,6 +17,8 @@ La copia automática se guarda siempre en **BURTSA-ULTIMA-COPIA.json**, en la ca
 El formato de cartera y perfil de Electron no cambian. Conserva una exportación JSON manual si necesitas un punto de restauración histórico: las copias automáticas solo mantienen la última versión.
 
 ## Novedades 3.0.1: editar compras
+
+- Botón **Eliminar** junto a **Editar** en los lotes de Mi cartera y en la lista de compras del valor: elimina una compra concreta introducida por error, con confirmación y recálculo de posición, coste medio y FIFO. Si hay ventas o splits que dependan de esa compra, la eliminación se bloquea con un aviso; nunca se borran ventas, dividendos ni alertas automáticamente.
 
 - Botón **Editar** en cada posición de Mi cartera y del panel principal.
 - Si existe una sola compra del símbolo, abre su formulario original; con varias, muestra el historial de compras para elegir una, incluidas las ya vendidas.
@@ -43,6 +51,6 @@ Las actualizaciones comprueban Releases del repositorio público, verifican una 
 
 ## Pruebas y estado
 
-29 suites automatizadas (modelo, divisas, ventas FIFO, cotizaciones, Google, copias, dividendos, simulación, fiscalidad, alertas, migración, integridad de datos e IPC simulado; edición de compras y UI, copia única V3) aprobadas. Los binarios x64 se empaquetaron desde Linux con el runtime oficial Electron verificado por SHA-256 y NSIS, y la edición 3.0.2 está probada en Windows. Los binarios no están firmados digitalmente.
+31 suites automatizadas (modelo, divisas, ventas FIFO, cotizaciones, Google, copias, dividendos, simulación, fiscalidad, alertas, migración, integridad de datos e IPC simulado; edición y eliminación de compras y UI, copia única V3) aprobadas. Los binarios x64 se empaquetaron desde Linux con el runtime oficial Electron verificado por SHA-256 y NSIS, y la edición 3.0.3 está probada en Windows. Los binarios no están firmados digitalmente.
 
 Licencia del proyecto: GNU GPL v3. Electron y Chromium incluyen sus propias licencias de terceros en el paquete.
