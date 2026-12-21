@@ -139,3 +139,5 @@
 
 /* Purchase correction controls use the existing desktop table action style. */
 .edit-buy-btn{color:var(--text);border-color:#638d9a}.edit-buy-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+.pair-qr{display:flex;justify-content:center;margin:16px 0}.pair-qr svg{background:#fff;padding:8px;border-radius:12px;max-width:100%;height:auto}

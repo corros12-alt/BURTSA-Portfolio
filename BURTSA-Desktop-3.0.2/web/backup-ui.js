@@ -73,7 +73,7 @@ function backupCard(){
  <div class="backup-status"><div><span>Última copia local</span><strong>${last?esc(marketTime(last.createdAt)):'Aún no disponible'}</strong></div><div><span>Último guardado en Drive</span><strong>${s.last?esc(marketTime(s.last)):'Sin copias confirmadas'}</strong></div></div>
  <p class="market-help">${backupRows.length} ${backupRows.length===1?'copia local':'copias locales'} (se conserva la última confirmada y las más recientes todavía pendientes).${pending.length?' '+pending.length+' pendientes de Drive.':''} Las copias locales no sobreviven al borrado completo de datos del navegador.</p>
  ${backupLocalError?'<div class="notice warning">'+esc(backupLocalError)+'</div>':''}${backupDriveError?'<div class="notice warning" role="status">'+esc(backupDriveError)+'</div>':''}
- <div class="market-actions">${btn(configured?'Configurar Google Drive':'Conectar Google Drive','backupConnect','primary')}${configured&&!connected?btn('Comprobar conexión','backupVerify','ghost'):''}${btn(backupSyncing?'Guardando…':'Guardar copia ahora','backupNow','ghost',backupSyncing||state.mode!=='real'?'disabled':'')}${btn('Restaurar copia','backupRestore','primary')}${btn('Historial de copias locales','backupHistory','ghost')}${s.folderId?`<a class="button ghost" href="https://drive.google.com/drive/folders/${esc(s.folderId)}" target="_blank" rel="noopener noreferrer">Abrir carpeta de Drive</a>`:''}</div>
+ <div class="market-actions">${btn(configured?'Configurar Google Drive':'Conectar Google Drive','backupConnect','primary')}${configured&&!connected?btn('Comprobar conexión','backupVerify','ghost'):''}${btn(backupSyncing?'Guardando…':'Guardar copia ahora','backupNow','ghost',backupSyncing||state.mode!=='real'?'disabled':'')}${btn('Restaurar copia','backupRestore','primary')}${configured?btn('Conectar otro dispositivo','backupPair','ghost'):''}${btn('Conectar con código','backupPairImport','ghost')}${btn('Historial de copias locales','backupHistory','ghost')}${s.folderId?`<a class="button ghost" href="https://drive.google.com/drive/folders/${esc(s.folderId)}" target="_blank" rel="noopener noreferrer">Abrir carpeta de Drive</a>`:''}</div>
  <p class="market-help">Cada guardado actualiza BURTSA-ULTIMA-COPIA.json. Restaurar copia recupera esa última copia, copias antiguas existentes o un JSON manual. Las copias anteriores a V3 no se eliminan automáticamente. No se guardan claves privadas.</p></div>`;
 }
 function backupObserve(force=false,includeReal=false,autoPump=true,allowEmpty=false){
@@ -223,6 +223,53 @@ async function localBackupAction(id,restore){
 async function restoreFromFile(file){
  try{if(!file)return;if(file.size>15e6)throw Error('El archivo supera el límite de 15 MB.');const raw=JSON.parse(await file.text());if(raw?.format!=='BURTSA Portfolio'||raw.version!==1||raw.mode!=='real'||!raw.data)throw Error('Selecciona una copia JSON de tu cartera personal.');const next=M.normalize(raw.data);confirmRestore({data:next,createdAt:typeof raw.createdAt==='string'&&Number.isFinite(Date.parse(raw.createdAt))?raw.createdAt:''});}catch(e){toast(e.message,true);}
 }
+
+function openPairing(){
+ const c=configuredDrive();if(!c){toast('Conecta y verifica Google Drive antes de emparejar otro dispositivo.',true);return;}
+ let link;try{link=B.encodePairing(c);}catch(e){toast(e.message,true);return;}
+ let qr='';try{const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag(5,16,'Código QR de emparejamiento','Emparejar dispositivo');}catch{qr='<div class="notice warning">No se pudo generar el QR. Copia el código en texto.</div>';}
+ modal('Conectar otro dispositivo',`<p class="modal-sub">Escanea este código QR con la cámara de tu móvil. Se abrirá BURTSA en Android, guardará la conexión de copias y descargará automáticamente tu última copia de Drive, sin teclear la URL ni la clave.</p>
+ <div class="pair-qr">${qr}</div>
+ <div class="notice warning"><strong>Trata este QR como una contraseña:</strong> contiene la conexión de tus copias. No compartas capturas de esta pantalla y ciérrala en cuanto el móvil se haya conectado.</div>
+ <p class="market-help">Si la cámara no lo reconoce, copia el código y pégalo en el móvil en Configuración → Conectar con código.</p>
+ <textarea id="pairCodeText" class="google-copy" rows="4" readonly aria-label="Código de emparejamiento">${esc(link)}</textarea>
+ <div class="modal-actions"><button type="button" class="button ghost" data-action="backupPairCopy">Copiar código</button><button type="button" class="button primary" data-action="close">Cerrar</button></div>`);
+}
+function openPairImport(){
+ modal('Conectar con código',`<p class="modal-sub">Pega el código de emparejamiento generado en tu PC (Configuración → Conectar otro dispositivo). BURTSA verificará la conexión y descargará automáticamente la última copia de Drive.</p>
+ <form id="pairImportForm"><div class="form-grid"><label class="full">Código de emparejamiento<textarea name="code" rows="4" required autocomplete="off" placeholder="burtsa://connect?v=1&d=…"></textarea></label></div>
+ <div id="formError" class="form-error" role="alert"></div>
+ <div class="modal-actions"><button type="button" class="button ghost" data-action="close">Cancelar</button><button type="submit" class="button primary">Conectar e importar</button></div></form>`);
+ const f=$('#pairImportForm');
+ f.onsubmit=async e=>{e.preventDefault();const code=new FormData(f).get('code');for(const el of f.elements)el.disabled=true;err('Verificando la conexión y descargando tu copia…');
+  try{await connectPairing(String(code||''));}catch(ex){if($('#pairImportForm')===f){err(ex.message||'No se pudo conectar.');for(const el of f.elements)el.disabled=false;}}};
+}
+async function connectPairing(text){
+ const pairing=B.decodePairing(text);
+ const result=await B.call(pairing,'test');
+ if(result.version!==3)throw Error('Actualiza el código de copias V3 en el PC antes de emparejar.');
+ const connection={endpoint:pairing.endpoint,folderId:result.folderId,token:pairing.token};
+ // Read the latest snapshot before saving anything, so a failure changes nothing.
+ const list=await B.call(connection,'list',{cursor:''});
+ const latest=list.copies.find(f=>f.name===B.LATEST);
+ let snapshot=null;
+ if(latest){const x=await B.call(connection,'read',latest);snapshot=await B.verifySnapshot(M,x.body,x.digest,latest.name);}
+ B.saveConnection({endpoint:connection.endpoint,folderId:connection.folderId,enabled:true,remember:true,enabledAt:new Date().toISOString(),last:'',lastFile:''},connection.token);
+ backupEpoch++;driveProof=configuredDrive();backupDriveError='';backupConflict=false;backupLastTry=0;
+ await backupInit();
+ if(!snapshot){setDrivePhase('ready');closeModal();toast('Drive conectado. Aún no hay ninguna copia en Drive.');driveGoReal();return;}
+ if(!B.eligible(state.real)){
+  // Empty or demo-only local portfolio: import directly.
+  setDrivePhase('ready');closeModal();await applyRestore(snapshot.data);return;
+ }
+ setDrivePhase('ready');closeModal();
+ const d=snapshot.data;
+ confirmation(`Se ha descargado tu última copia de Drive (${backupTime(snapshot.createdAt)}): ${d.purchases.length} compras, ${d.sales.length} ventas y ${d.dividends.length} dividendos. ¿Sustituir tu cartera local actual por esa copia? Se guardará una copia previa del estado actual. Si cancelas, se conservará tu cartera local y pasará a ser la copia de Drive al sincronizar.`,
+  ()=>applyRestore(d),
+  ()=>{toast('Se conserva tu cartera local; se sincronizará con Drive.');backupObserve(true,true);});
+}
+
+globalThis.BurtsaPairingConnect=text=>{connectPairing(String(text||'')).catch(e=>toast(e.message||'No se pudo conectar con el código de emparejamiento.',true));};
 function backupAction(a,id){
  switch(a){
   case'backupConnect':driveStartRequested=false;closeModal();openBackupSetup();return true;
@@ -233,6 +280,9 @@ function backupAction(a,id){
   case'backupNow':if(!B.eligible(state.real)){toast('No hay operaciones personales para guardar.',true);return true;}backupLastTry=0;backupObserve(true).then(()=>{backupPump(true);if(!B.settings().enabled)toast(backupLocalError||'Copia local creada. Conecta Drive para protegerla fuera del navegador.',!!backupLocalError);});return true;
   case'backupHistory':openBackupHistory();return true;
   case'backupRestore':openRestore(B.settings().endpoint?'drive':'local');return true;
+  case'backupPair':openPairing();return true;
+  case'backupPairImport':openPairImport();return true;
+  case'backupPairCopy':{const el=$('#pairCodeText');if(el){el.select();(navigator.clipboard?.writeText(el.value)||Promise.reject()).then(()=>toast('Código copiado. Trátalo como una contraseña.')).catch(()=>toast('Pulsa Ctrl+C para copiar el código.'));}return true;}
   case'backupRestoreDrive':openRestore('drive');return true;
   case'backupRestoreLocalList':openRestore('local');return true;
   case'backupRestoreMore':if(restoreSession?.cursor)listRestoreCopies(restoreSession);return true;

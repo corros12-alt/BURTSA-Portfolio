@@ -255,6 +255,31 @@ async function call(connection,action,r=null){
  if(action==='read'&&(x.fileId!==r.fileId||x.name!==r.name||!tokenOK(x.digest)||typeof x.body!=='string'))throw Error('Drive no devolvió el archivo seleccionado.');
  return x;
 }
-const api={LATEST,LIMIT,MAX_BYTES,endpointOK,tokenOK,folderOK,settings,token,saveConnection,saveSettings,disconnect,digest,eligible,prepare,record,shouldCapture,load,put,remove,prune,filename,nameOK,dateFromName,script,call,verifySnapshot};
+
+// Device pairing: a burtsa://connect link carrying only the backup connection
+// (Apps Script endpoint + key). It is generated locally on the user's PC at
+// runtime and shown as a QR; the key never ships in any package or repository.
+// Treat the link like a password.
+const b64urlEncode=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64urlDecode=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0)));
+function encodePairing(connection){
+ if(!endpointOK(connection?.endpoint)||!tokenOK(connection?.token))throw Error('Configura primero la conexión de copias de Drive.');
+ const id=connection.endpoint.match(/\/macros\/s\/([A-Za-z0-9_-]+)\/exec$/)[1];
+ return 'burtsa://connect?v=1&d='+b64urlEncode(JSON.stringify({v:1,e:id,t:connection.token}));
+}
+function decodePairing(text){
+ try{
+  const raw=String(text||'').trim();
+  const m=raw.match(/^(?:burtsa:\/\/connect\?v=1&d=)?([A-Za-z0-9_-]{40,600})$/);
+  if(!m)throw Error('invalid');
+  const data=JSON.parse(b64urlDecode(m[1]));
+  if(data?.v!==1||typeof data.e!=='string'||!/^[A-Za-z0-9_-]{10,250}$/.test(data.e)||!tokenOK(data.t))throw Error('invalid');
+  const endpoint='https://script.google.com/macros/s/'+data.e+'/exec';
+  if(!endpointOK(endpoint))throw Error('invalid');
+  return {endpoint,token:data.t};
+ }catch{throw Error('El código de emparejamiento no es válido. Escanea el QR de nuevo o pega el código completo.');}
+}
+
+const api={encodePairing,decodePairing,LATEST,LIMIT,MAX_BYTES,endpointOK,tokenOK,folderOK,settings,token,saveConnection,saveSettings,disconnect,digest,eligible,prepare,record,shouldCapture,load,put,remove,prune,filename,nameOK,dateFromName,script,call,verifySnapshot};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BurtsaBackup=api;
 })(globalThis);

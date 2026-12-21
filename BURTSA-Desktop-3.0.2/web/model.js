@@ -73,6 +73,18 @@ function replacePurchase(data,id,changes){
  const next={...data,purchases:data.purchases.map((p,i)=>i===index?edited:p)};
  return normalize(next);
 }
+// Delete one original acquisition. The whole resulting ledger is validated:
+// if sales or splits would become incompatible, normalize/fifo throws and
+// nothing is deleted. Sales, dividends and alerts are never touched.
+function deletePurchase(data,id){
+ const index=data.purchases.findIndex(p=>p.id===id);
+ if(index<0)throw Error('La compra original ya no existe.');
+ try{
+  return normalize({...data,purchases:data.purchases.filter((p,i)=>i!==index)});
+ }catch(e){
+  throw Error('No se puede eliminar esta compra: '+e.message+' Elimina o corrige antes la venta o el split afectado.');
+ }
+}
 function validateSale(s){
  if(!s||typeof s!=='object')throw Error('Venta no válida.');
  const clean={id:String(s.id??''),ticker:ticker(s.ticker),date:s.date,qty:s.qty,gross:s.gross,fee:s.fee,broker:String(s.broker??'').trim()};
@@ -315,5 +327,5 @@ function summary(ps){const invested=ps.reduce((a,p)=>a+p.cost,0);const priced=ps
 function newID(){return globalThis.crypto?.randomUUID?.()??'b_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)}
 function demo(){const date=dateToday(), y=date.slice(0,4);const items=[['BBVA.MC','BBVA','ES0113211835','Acción',120,9.50,1.50,11.50,'01-09'],['ITX.MC','Inditex','ES0148396007','Acción',40,45,2,51,'02-12'],['TEF.MC','Telefónica','ES0178430E18','Acción',300,4,2,3.70,'03-15'],['IBE.MC','Iberdrola','ES0144580Y14','Acción',100,12,0,12,'04-20'],['VWCE.DE','Vanguard FTSE All-World','IE00BK5BQT80','ETF',20,130,3,140,'05-11'],['REP.MC','Repsol','ES0173516115','Acción',100,15,2,14.20,'06-22'],['BBVA.MC','BBVA','ES0113211835','Acción',80,10.75,1,11.50,'03-10']];const d=empty();items.forEach((v,i)=>{const [ticker,name,isin,type,qty,price,fee,q,md]=v;d.purchases.push({id:'demo_'+i,ticker,name,isin,type,qty,price,fee,broker:'Bróker Demo',date:[`${y}-${md}`,date].sort()[0]});d.quotes[ticker]={price:q,date};});const exDate=`${y}-03-20`,paymentDate=`${y}-04-03`;if(validDate(paymentDate))d.dividendEvents.push(validateDividendEvent({ticker:'BBVA.MC',symbol:'BBVA.MC',exDate,paymentDate,currency:'EUR',perShare:.25}));return d;}
 function annual(data,year){const purchases=data.purchases.filter(p=>p.date.slice(0,4)===String(year)).sort((a,b)=>a.date.localeCompare(b.date));const ledger=fifo(data),sales=ledger.sales.filter(s=>s.date.slice(0,4)===String(year));const splits=ledger.splits.filter(s=>s.date.slice(0,4)===String(year));return {purchases,splits,count:purchases.length,invested:purchases.reduce((a,p)=>a+cost(p),0),fees:purchases.reduce((a,p)=>a+p.fee,0),sales,saleCount:sales.length,gross:sales.reduce((a,s)=>a+s.gross,0),saleFees:sales.reduce((a,s)=>a+s.fee,0),net:sales.reduce((a,s)=>a+s.net,0),basis:sales.reduce((a,s)=>a+s.cost,0),gains:cents(sales.reduce((a,s)=>a+Math.max(0,s.gain),0)),losses:cents(sales.reduce((a,s)=>a+Math.min(0,s.gain),0)),realized:cents(sales.reduce((a,s)=>a+s.gain,0))};}
-const api={KEY,empty,dateToday,validDate,ticker,validTicker,fxCurrency,operationAmount,purchaseAmountFromTotal,validateOperationFx,currencyBreakdown,validatePurchase,replacePurchase,validateSale,validateSplit,splitRatio,splitCashId,saleEntries,lastSplitDate,adjustSplitAlerts,fifo,validateDividend,validateDividendEvent,dividendEventKey,availableQty,dividendShares,detectedDividends,dividendNet,dividendSummary,captureHistory,historyEvolution,validateAlert,alertQuote,alertMet,evaluateAlerts,validateQuote,validateNativeQuote,recordQuote,clearQuote,validateMarketLink,normalize,positions,trackedAssets,localPosition,saleGrossFromEntry,summary,newID,demo,annual,cost,cents};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Burtsa=api;
+const api={KEY,empty,dateToday,validDate,ticker,validTicker,fxCurrency,operationAmount,purchaseAmountFromTotal,validateOperationFx,currencyBreakdown,validatePurchase,replacePurchase,deletePurchase,validateSale,validateSplit,splitRatio,splitCashId,saleEntries,lastSplitDate,adjustSplitAlerts,fifo,validateDividend,validateDividendEvent,dividendEventKey,availableQty,dividendShares,detectedDividends,dividendNet,dividendSummary,captureHistory,historyEvolution,validateAlert,alertQuote,alertMet,evaluateAlerts,validateQuote,validateNativeQuote,recordQuote,clearQuote,validateMarketLink,normalize,positions,trackedAssets,localPosition,saleGrossFromEntry,summary,newID,demo,annual,cost,cents};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Burtsa=api;
 })(globalThis);
