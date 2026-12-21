@@ -1,5 +1,14 @@
 # Historial de versiones
 
+## 3.0.5
+
+- Catálogo español completado: 227 valores (122 del mercado continuo y 105 de BME Growth), con Reig Jofre y correcciones de ISIN de Aena y Ferrovial.
+- Valores añadidos por ISIN: iShares Global Clean Energy Transition (IE00B1XNHC34), iShares Electric Vehicles and Driving Technology (IE00BGL86Z12), iShares Physical Gold ETC en Londres (IE00B4ND3602) e iShares Physical Silver ETC (IE00B4NCWG09).
+- Protección de conflictos entre dispositivos: si la copia de Drive es más reciente que la conocida por este equipo, BURTSA avisa antes de sobrescribirla, ofrece importarla al abrir y pausa el guardado automático mientras se decide.
+- Actualización automática de cotizaciones al abrir y periódicamente según el proveedor, con ajuste para desactivarla.
+- Edición de Android 3.0.5 con la misma interfaz.
+- 35 suites de pruebas automatizadas superadas.
+
 ## 3.0.4
 
 - Resultado y rentabilidad en euros para posiciones en divisa extranjera: el valor actual se convierte con el tipo de cambio vigente y se compara con el coste en euros, incluyendo el efecto divisa, aunque falte el precio original de compra en esa divisa. La línea secundaria sigue mostrando el resultado en la divisa del valor cuando ese precio consta, y se indica el tipo de cambio aplicado y su fecha. Si no se puede obtener un cambio nuevo se usa el último conocido, señalado como tal; sin ningún cambio conocido el resultado queda en blanco.
