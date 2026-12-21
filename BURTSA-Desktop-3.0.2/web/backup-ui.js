@@ -7,6 +7,58 @@ const backupSort=(a,b)=>a.createdAt.localeCompare(b.createdAt)||a.id.localeCompa
 // A saved URL/key is not proof of connectivity. The authorization is valid only for this
 // running session and only for the exact verified URL, key, and Drive folder.
 let backupConflict=false;
+// Cross-device conflict: a Drive snapshot newer than the last one this device
+// saved/imported. While unresolved, automatic saving pauses (local data and
+// its local copies stay intact) instead of overwriting the other device.
+let backupConflictInfo=null,backupConflictPrompted='',backupRemoteCheckAt=0,backupRemoteCheckKey='';
+const backupCountsText=d=>`${d.purchases.length} compras, ${d.sales.length} ventas y ${d.dividends.length} dividendos`;
+function backupRememberKnown(meta){try{B.saveSettings(B.withKnown(B.settings(),meta));}catch{backupLocalError='No se pudo guardar el registro de la última copia conocida.';}}
+async function backupFetchRemote(c){
+ const list=await B.call(c,'list',{cursor:''});
+ const row=list.copies.find(f=>f.name===B.LATEST);
+ if(!row)return null;
+ const s=B.settings();
+ if(!B.remoteSuspicious(s,row.createdAt)){
+  if(!s.knownCreatedAt)backupRememberKnown({createdAt:row.createdAt,digest:''});
+  return null;
+ }
+ if(backupConflictInfo&&backupConflictInfo.createdAt===row.createdAt)return backupConflictInfo;
+ const x=await B.call(c,'read',row),snap=await B.verifySnapshot(M,x.body,x.digest,row.name);
+ if(snap.createdAt!==row.createdAt)throw Error('La copia de Drive cambió mientras se comprobaba. Se reintentará.');
+ const newest=backupRows.at(-1);
+ if((s.knownDigest&&snap.digest===s.knownDigest)||(newest&&newest.id===snap.digest)){backupRememberKnown(snap);return null;}
+ return {fileId:row.fileId,createdAt:snap.createdAt,digest:snap.digest,data:snap.data};
+}
+async function backupCheckRemote(c,force=false){
+ const s=B.settings(),key=s.knownCreatedAt+'|'+s.knownDigest;
+ if(!force&&backupRemoteCheckKey===key&&Date.now()-backupRemoteCheckAt<30000)return backupConflictInfo;
+ const remote=await backupFetchRemote(c);
+ backupRemoteCheckAt=Date.now();backupRemoteCheckKey=B.settings().knownCreatedAt+'|'+B.settings().knownDigest;
+ backupConflictInfo=remote;backupConflict=!!remote;
+ return remote;
+}
+function backupConflictModal(){
+ const info=backupConflictInfo;if(!info)return;
+ backupConflictPrompted=info.createdAt;
+ modal('Copia más reciente en Drive',`<p class="modal-sub">Otro dispositivo guardó una copia más reciente en Drive el ${esc(backupTime(info.createdAt))}: ${esc(backupCountsText(info.data))}. Tu cartera local tiene ${esc(backupCountsText(state.real))}.</p>
+ <div class="notice warning">El guardado automático está en pausa para no sobrescribir esa copia. Tus datos locales y su copia local se conservan; puedes seguir trabajando y decidir después.</div>
+ <div class="modal-actions"><button type="button" class="button ghost" data-action="backupConflictLater">Decidir más tarde</button><button type="button" class="button danger" data-action="backupConflictOverwrite">Sobrescribir con mi copia local</button><button type="button" class="button primary" data-action="backupConflictImport">Importar la copia de Drive</button></div>`);
+}
+async function backupResolveConflict(choice){
+ const info=backupConflictInfo;if(!info)return;
+ if(choice==='later'){
+  try{B.saveSettings({...B.settings(),dismissedCreatedAt:info.createdAt});}catch{}
+  closeModal();backupRefreshCard();toast('Guardado en pausa: la copia de Drive se conserva. Resuélvelo cuando quieras desde el aviso de Drive.');return;
+ }
+ if(choice==='import'){closeModal();await applyRestore(info.data,{createdAt:info.createdAt,digest:info.digest,fromLatest:true});return;}
+ if(choice==='overwrite'){
+  closeModal();
+  confirmation(`¿Sobrescribir la copia de Drive del ${backupTime(info.createdAt)} (${backupCountsText(info.data)}) con tu cartera local (${backupCountsText(state.real)})? La copia del otro dispositivo se perderá.`,async()=>{
+   backupRememberKnown(info);backupConflictInfo=null;backupConflict=false;backupConflictPrompted='';backupRemoteCheckAt=0;
+   await backupObserve(true,true,false);await backupPump(true);backupRefreshCard();
+  });
+ }
+}
 let driveProof=null,drivePhase='locked',driveCheckTask=null,driveCheckAt=0,driveStartRequested=false,backupCaptureCount=0,backupDrainTask=null;
 const personalMutations=new Set(['add','edit','editPurchases','delete','sell','editSale','deleteSale','quote','bulkQuote','removeQuote','marketLink','marketSelect','marketRefresh','marketRefreshOne','manualFX','googleLink','addDividend','editDividend','deleteDividend','confirmDividend','ignoreDividend','restoreDividends','dividendSync','import','importOps','resetReal','addAlert','editAlert','pauseAlert','rearmAlert','deleteAlert','addWatch','editWatch','watchQuote','addSplit','editSplit','deleteSplit']);
 function configuredDrive(){const s=B.settings(),token=B.token();return s.enabled&&s.enabledAt&&B.endpointOK(s.endpoint)&&B.folderOK(s.folderId)&&B.tokenOK(token)?{endpoint:s.endpoint,folderId:s.folderId,token,enabledAt:s.enabledAt}:null;}
@@ -19,7 +71,8 @@ function renderDriveGate(){
  const el=$('#driveGate');if(!el)return;const s=B.settings(),configured=!!configuredDrive(),ready=driveWritable(),pending=backupPending(s),working=backupSyncing||backupCaptureCount>0,real=state.mode==='real';
  const keyMissing=!!s.endpoint&&!B.tokenOK(B.token());
  let title,detail,actions='';
- if(ready){title=working||pending.length?'Guardando copia de seguridad…':'Google Drive conectado';detail=working||pending.length?'Tus cambios se conservan localmente hasta que Drive confirme el archivo.':s.last?'Última copia confirmada: '+marketTime(s.last):'La primera operación generará una copia automáticamente.';if(!real)actions=btn('Abrir mi cartera personal','real','small primary');}
+ if(ready&&backupConflictInfo){title='Copia más reciente en Drive: guardado en pausa';detail='Otro dispositivo guardó el '+marketTime(backupConflictInfo.createdAt)+' ('+backupCountsText(backupConflictInfo.data)+'). Tu cartera local se conserva; elige importar esa copia o sobrescribirla.';actions=btn('Resolver conflicto','backupConflictResolve','primary small');}
+ else if(ready){title=working||pending.length?'Guardando copia de seguridad…':'Google Drive conectado';detail=working||pending.length?'Tus cambios se conservan localmente hasta que Drive confirme el archivo.':s.last?'Última copia confirmada: '+marketTime(s.last):'La primera operación generará una copia automáticamente.';if(!real)actions=btn('Abrir mi cartera personal','real','small primary');}
  else if(drivePhase==='checking'||drivePhase==='protecting'){title=drivePhase==='checking'?'Comprobando Google Drive…':'Protegiendo tu cartera…';detail='La cartera personal permanece en solo lectura hasta verificar la conexión y las copias pendientes.';}
  else{title=real?'Cartera personal en solo lectura':'Conecta Google Drive para comenzar';detail=keyMissing?'Introduce la clave privada de tu proyecto de copias para reactivar la conexión.':configured?((backupDriveError||'Comprueba de nuevo la conexión para habilitar las modificaciones.')+(pending.length?' · '+pending.length+' copias pendientes.':'')):'Es obligatorio conectar tu propia cuenta de Drive para modificar la cartera personal. Los datos existentes no se borran.';actions=btn(configured?'Reintentar conexión':s.endpoint?'Recuperar conexión':'Conectar Google Drive',configured?'backupVerify':'backupStart','primary small');if(configured)actions+=btn('Configurar Drive','backupConnect','ghost small');}
  el.className='drive-gate '+(ready?'drive-gate-ready':drivePhase==='checking'||drivePhase==='protecting'?'drive-gate-checking':'drive-gate-locked');
@@ -38,11 +91,22 @@ async function verifyDrive(force=false){
   const result=await B.call(c,'test');if(epoch!==backupEpoch||!sameDrive(c))return false;
   if(result.version!==3)throw Error('Actualiza el código de copias V3 en Configuración → Configurar Google Drive. Tu carpeta y clave actuales se conservan.');
   if(result.folderId!==c.folderId)throw Error('La carpeta de Drive ha cambiado. Configura la conexión de nuevo.');
-  driveProof=c;backupDriveError='';backupConflict=false;setDrivePhase('protecting');
+  driveProof=c;backupDriveError='';setDrivePhase('protecting');
+  await backupInit();
+  // Before capturing or uploading anything, see whether another device saved
+  // a newer snapshot. If so, pause and offer to import it instead of
+  // overwriting it with this device's older data.
+  const remote=await backupCheckRemote(c,true);if(epoch!==backupEpoch||!sameDrive(c))return false;
+  if(remote){
+   setDrivePhase('ready');driveGoReal();
+   if(B.settings().dismissedCreatedAt<remote.createdAt&&backupConflictPrompted!==remote.createdAt)backupConflictModal();
+   return true;
+  }
   // Capture an existing personal ledger before enabling its editing, even if currently in demo.
-  await backupInit();const latest=backupRows.at(-1),needsNew=B.settings().lastFile!==B.LATEST||!!latest&&latest.createdAt<c.enabledAt;
+  const latest=backupRows.at(-1),needsNew=B.settings().lastFile!==B.LATEST||!!latest&&latest.createdAt<c.enabledAt;
   await backupObserve(needsNew,true,false);if(epoch!==backupEpoch||!sameDrive(c))return false;
   await backupPump(true);if(epoch!==backupEpoch||!sameDrive(c))return false;
+  if(backupConflictInfo){setDrivePhase('ready');driveGoReal();return true;}
   if(backupPending(B.settings()).length||backupCaptureError){setDrivePhase('locked');return false;}
   setDrivePhase('ready');driveGoReal();return true;
  }catch(e){if(epoch===backupEpoch){backupDriveError=e.message||'No se pudo comprobar Drive.';driveProof=null;setDrivePhase('locked');}return false;}
@@ -72,6 +136,7 @@ function backupCard(){
  <p>La misma copia de Drive se reemplaza al modificar tu cartera y una vez al día mientras BURTSA está abierto. Siempre se conserva el último estado confirmado. La conexión verificada es obligatoria para modificar la cartera personal.</p>
  <div class="backup-status"><div><span>Última copia local</span><strong>${last?esc(marketTime(last.createdAt)):'Aún no disponible'}</strong></div><div><span>Último guardado en Drive</span><strong>${s.last?esc(marketTime(s.last)):'Sin copias confirmadas'}</strong></div></div>
  <p class="market-help">${backupRows.length} ${backupRows.length===1?'copia local':'copias locales'} (se conserva la última confirmada y las más recientes todavía pendientes).${pending.length?' '+pending.length+' pendientes de Drive.':''} Las copias locales no sobreviven al borrado completo de datos del navegador.</p>
+ ${backupConflictInfo?`<div class="notice warning" role="alert">Hay una copia más reciente en Drive (${esc(marketTime(backupConflictInfo.createdAt))}: ${esc(backupCountsText(backupConflictInfo.data))}). El guardado automático está en pausa para no sobrescribirla. <button type="button" class="button primary small" data-action="backupConflictResolve">Resolver conflicto</button></div>`:''}
  ${backupLocalError?'<div class="notice warning">'+esc(backupLocalError)+'</div>':''}${backupDriveError?'<div class="notice warning" role="status">'+esc(backupDriveError)+'</div>':''}
  <div class="market-actions">${btn(configured?'Configurar Google Drive':'Conectar Google Drive','backupConnect','primary')}${configured&&!connected?btn('Comprobar conexión','backupVerify','ghost'):''}${btn(backupSyncing?'Guardando…':'Guardar copia ahora','backupNow','ghost',backupSyncing||state.mode!=='real'?'disabled':'')}${btn('Restaurar copia','backupRestore','primary')}${configured?btn('Conectar otro dispositivo','backupPair','ghost'):''}${btn('Conectar con código','backupPairImport','ghost')}${btn('Historial de copias locales','backupHistory','ghost')}${s.folderId?`<a class="button ghost" href="https://drive.google.com/drive/folders/${esc(s.folderId)}" target="_blank" rel="noopener noreferrer">Abrir carpeta de Drive</a>`:''}</div>
  <p class="market-help">Cada guardado actualiza BURTSA-ULTIMA-COPIA.json. Restaurar copia recupera esa última copia, copias antiguas existentes o un JSON manual. Las copias anteriores a V3 no se eliminan automáticamente. No se guardan claves privadas.</p></div>`;
@@ -98,27 +163,50 @@ function backupPump(manual=false){
  const epoch=backupEpoch;
  backupDrainTask=(async()=>{
   await backupInit();if(epoch!==backupEpoch||!sameDrive(c))return false;
-  if(!backupPending(B.settings()).length)return true;backupSyncing=true;backupRefreshCard();let uploaded=0;
+  if(!backupPending(B.settings()).length)return true;
+  if(backupConflictInfo){backupRefreshCard();return false;}
+  backupSyncing=true;backupRefreshCard();let uploaded=0;
   try{
+   // Never overwrite a snapshot another device saved after our last known one.
+   let remote;
+   try{remote=await backupCheckRemote(c,manual);}
+   catch(e){
+    // Cannot verify Drive right now: keep the pending local copy and retry
+    // later instead of overwriting blindly or blocking local use.
+    backupSyncing=false;backupLastTry=Date.now();backupDriveError='No se pudo comprobar la copia de Drive. Tu copia local pendiente se conserva y se reintentará.';
+    if(manual)toast(backupDriveError,true);backupRefreshCard();return false;
+   }
+   if(epoch!==backupEpoch||!sameDrive(c))return false;
+   if(remote){backupSyncing=false;backupRefreshCard();if(backupConflictPrompted!==remote.createdAt)backupConflictModal();return false;}
    while(epoch===backupEpoch&&sameDrive(c)){
     const pending=backupPending(B.settings()).sort(backupSort);if(!pending.length)break;
     const r=pending.at(-1);if(r.bytes>B.MAX_BYTES)throw Error('Una copia supera 8 MB. Descárgala desde el historial local; no se puede confirmar en Drive.');
     backupLastTry=Date.now();const result=await B.call(c,'save',r);
     if(epoch!==backupEpoch||!sameDrive(c))return false;
     uploaded++;r.uploaded=c.endpoint;try{await B.put(r);await compactConfirmed(r);}catch{backupLocalError='Drive confirmó la copia, pero no se pudo actualizar su estado local.';}
-    try{B.saveSettings({...B.settings(),last:new Date().toISOString(),lastFile:result.name});}catch{backupLocalError='Drive confirmó la copia, pero no se pudo guardar su estado local.';}
+    try{B.saveSettings(B.withKnown({...B.settings(),last:new Date().toISOString(),lastFile:result.name},{createdAt:r.createdAt,digest:result.digest||r.id}));backupRemoteCheckAt=Date.now();backupRemoteCheckKey=B.settings().knownCreatedAt+'|'+B.settings().knownDigest;}catch{backupLocalError='Drive confirmó la copia, pero no se pudo guardar su estado local.';}
     backupDriveError='';backupConflict=false;backupRefreshCard();
    }
    if(epoch!==backupEpoch||!sameDrive(c))return false;
    if(!backupCaptureError&&!backupPending(B.settings()).length&&drivePhase!=='checking'&&drivePhase!=='protecting')setDrivePhase('ready');
    if(manual&&uploaded>0)toast('Copia de Drive confirmada.');return true;
-  }catch(e){if(epoch===backupEpoch){backupDriveError=e.message||'No se pudo guardar en Drive. Se reintentará.';backupConflict=e.code==='STALE';setDrivePhase('locked');if(manual)toast(backupDriveError,true);}return false;}
+  }catch(e){if(epoch===backupEpoch){
+    if(e.code==='STALE'){try{const remote=await backupCheckRemote(c,true);if(remote){backupDriveError='';setDrivePhase('ready');backupRefreshCard();if(backupConflictPrompted!==remote.createdAt)backupConflictModal();return false;}}catch{}}
+    backupDriveError=e.message||'No se pudo guardar en Drive. Se reintentará.';backupConflict=e.code==='STALE';setDrivePhase('locked');if(manual)toast(backupDriveError,true);}return false;}
   finally{backupSyncing=false;backupRefreshCard();}
- })().finally(()=>{backupDrainTask=null;if(sameDrive(driveProof)&&!backupDriveError&&backupPending(B.settings()).length)queueMicrotask(()=>backupPump());});
+ })().finally(()=>{backupDrainTask=null;if(sameDrive(driveProof)&&!backupDriveError&&!backupConflictInfo&&backupPending(B.settings()).length)queueMicrotask(()=>backupPump());});
  return backupDrainTask;
 }
 async function backupTick(){
  if(!driveWritable()){if(configuredDrive())await verifyDrive(false);return;}
+ if(backupConflictInfo){
+  // While paused, watch for an even newer snapshot to offer it once.
+  try{const remote=await backupCheckRemote(driveProof,true);
+   if(remote&&B.settings().dismissedCreatedAt<remote.createdAt&&backupConflictPrompted!==remote.createdAt&&!$('#modal')?.open)backupConflictModal();
+   else if(!remote)backupPump();
+  }catch{/* keep the pause; retry next tick */}
+  backupRefreshCard();return;
+ }
  if(state.mode==='real'&&ledgerTrusted)await backupObserve();backupPump();
 }
 function initDriveGate(){
@@ -140,10 +228,15 @@ function openBackupSetup(){
    if(result.version!==3)throw Error('Tu implementación aún utiliza una versión anterior. Copia el código V3 y actualiza la implementación existente.');
    const prior=B.settings(),same=prior.endpoint===endpoint&&prior.folderId===result.folderId;
    // A verification never sends portfolio data; explicit consent enables the first snapshot.
-   B.saveConnection({endpoint,folderId:result.folderId,enabled:true,remember:fd.has('remember'),enabledAt:same&&prior.enabledAt?prior.enabledAt:new Date().toISOString(),last:same?prior.last:'',lastFile:same?prior.lastFile:''},token);
-   backupEpoch++;driveProof=configuredDrive();backupDraft='';backupDriveError='';backupConflict=false;backupLastTry=0;closeModal();setDrivePhase('protecting');
-   await backupObserve(!same||B.settings().lastFile!==B.LATEST||!!backupRows.at(-1)&&backupRows.at(-1).createdAt<B.settings().enabledAt,true,false);await backupPump(true);
-   if(sameDrive(driveProof)&&!backupPending(B.settings()).length&&!backupCaptureError){setDrivePhase('ready');toast('Drive verificado. Se actualizará siempre la copia única.');driveGoReal();}else setDrivePhase('locked');
+   B.saveConnection({endpoint,folderId:result.folderId,enabled:true,remember:fd.has('remember'),enabledAt:same&&prior.enabledAt?prior.enabledAt:new Date().toISOString(),last:same?prior.last:'',lastFile:same?prior.lastFile:'',knownCreatedAt:same?prior.knownCreatedAt||'':'',knownDigest:same?prior.knownDigest||'':'',dismissedCreatedAt:same?prior.dismissedCreatedAt||'':''},token);
+   backupEpoch++;driveProof=configuredDrive();backupDraft='';backupDriveError='';backupLastTry=0;closeModal();setDrivePhase('protecting');
+   await backupInit();const remote=await backupCheckRemote(driveProof,true);
+   if(remote){setDrivePhase('ready');toast('Drive verificado. Hay una copia más reciente de otro dispositivo.');driveGoReal();if(B.settings().dismissedCreatedAt<remote.createdAt)backupConflictModal();}
+   else{
+    await backupObserve(!same||B.settings().lastFile!==B.LATEST||!!backupRows.at(-1)&&backupRows.at(-1).createdAt<B.settings().enabledAt,true,false);await backupPump(true);
+    if(backupConflictInfo){setDrivePhase('ready');driveGoReal();}
+    else if(sameDrive(driveProof)&&!backupPending(B.settings()).length&&!backupCaptureError){setDrivePhase('ready');toast('Drive verificado. Se actualizará siempre la copia única.');driveGoReal();}else setDrivePhase('locked');
+   }
   }catch(e){if($('#driveBackupForm')===f)err(e.message||'No se pudo verificar Drive.');}
   finally{backupChecking=false;if($('#driveBackupForm')===f)for(const el of f.elements)el.disabled=false;}
  };
@@ -186,9 +279,9 @@ async function listRestoreCopies(rs){
 }
 function restoreWritable(){return driveWritable()||(backupConflict&&sameDrive(driveProof));}
 function confirmRestore(snapshot){
- if(!restoreWritable()){driveGuard(true);return;}const d=snapshot.data;closeModal();confirmation(`¿Restaurar la cartera personal${snapshot.createdAt?' a la copia de '+backupTime(snapshot.createdAt):''}? Contiene ${d.purchases.length} compras, ${d.sales.length} ventas y ${d.dividends.length} dividendos. Se sustituirán los datos actuales. Se guardará una copia previa del estado actual si hay operaciones.`,()=>applyRestore(d));
+ if(!restoreWritable()){driveGuard(true);return;}const d=snapshot.data;closeModal();confirmation(`¿Restaurar la cartera personal${snapshot.createdAt?' a la copia de '+backupTime(snapshot.createdAt):''}? Contiene ${d.purchases.length} compras, ${d.sales.length} ventas y ${d.dividends.length} dividendos. Se sustituirán los datos actuales. Se guardará una copia previa del estado actual si hay operaciones.`,()=>applyRestore(d,snapshot.fromLatest?{createdAt:snapshot.createdAt,digest:snapshot.digest,fromLatest:true}:null));
 }
-async function applyRestore(next){
+async function applyRestore(next,meta=null){
  if(restoreBusy||!restoreWritable())return;restoreBusy=true;
  try{
   await backupQueue;if(backupDrainTask)await backupDrainTask;await backupInit();const before=JSON.stringify(state.real);
@@ -204,14 +297,26 @@ async function applyRestore(next){
   const normalized=M.normalize(next),replacement={...state,mode:'real',real:normalized};
   try{if(typeof BurtsaDesktop!=='undefined'){BurtsaDesktop.save(replacement);try{localStorage.setItem(M.KEY,JSON.stringify(replacement));}catch{}}else localStorage.setItem(M.KEY,JSON.stringify(replacement));}catch{throw Error('No se pudo guardar la cartera recuperada. Los datos actuales se conservan.');}
   state=replacement;storeOk=true;ledgerTrusted=true;loadError='';divSyncEpoch++;marketReset();marketRunMessage='';marketErrors={};search=opSearch='';filter='all';order='default';
-  backupConflict=false;backupDriveError='';backupLastTry=0;backupObserve(true,false,true,true);navigate('portfolio');toast('Copia de seguridad restaurada correctamente.');
+  backupConflict=false;backupConflictInfo=null;backupConflictPrompted='';backupDriveError='';backupLastTry=0;
+  if(meta?.fromLatest){
+   // The imported snapshot is already the Drive copy: remember it as known
+   // and mark the local capture confirmed, so it is not re-uploaded (which
+   // would make the other device see a spurious newer copy).
+   backupRememberKnown(meta);
+   await backupObserve(true,false,false,true);await backupInit();
+   const newest=backupRows.at(-1),c=configuredDrive();
+   if(newest&&c){newest.uploaded=c.endpoint;try{await B.put(newest);await compactConfirmed(newest);}catch{backupLocalError='La copia se importó, pero no se pudo actualizar su estado local.';}
+    try{B.saveSettings(B.withKnown({...B.settings(),last:new Date().toISOString(),lastFile:B.LATEST},meta));}catch{}}
+   backupRemoteCheckAt=Date.now();backupRemoteCheckKey=B.settings().knownCreatedAt+'|'+B.settings().knownDigest;
+  }else backupObserve(true,false,true,true);
+  navigate('portfolio');toast('Copia de seguridad restaurada correctamente.');
  }catch(e){toast(e.message||'No se pudo restaurar la copia.',true);}
  finally{restoreBusy=false;backupRefreshCard();}
 }
 async function readDriveCopy(id){
  const rs=restoreSession,r=rs?.files.find(f=>f.fileId===id);if(!r||!restoreActive(rs)||rs.loading||restoreBusy)return;
  rs.loading=true;rs.error='';restorePanel(rs);
- try{const x=await B.call(rs.connection,'read',r);if(!restoreActive(rs)||rs.epoch!==backupEpoch)return;const snap=await B.verifySnapshot(M,x.body,x.digest,r.name);if(r.name===B.LATEST&&r.createdAt&&r.createdAt!==snap.createdAt)throw Error('La copia de Drive cambió mientras la consultabas. Vuelve a abrir Restaurar copia.');if(restoreActive(rs)&&rs.epoch===backupEpoch)confirmRestore(snap);}
+ try{const x=await B.call(rs.connection,'read',r);if(!restoreActive(rs)||rs.epoch!==backupEpoch)return;const snap=await B.verifySnapshot(M,x.body,x.digest,r.name);if(r.name===B.LATEST&&r.createdAt&&r.createdAt!==snap.createdAt)throw Error('La copia de Drive cambió mientras la consultabas. Vuelve a abrir Restaurar copia.');snap.fromLatest=r.name===B.LATEST;if(restoreActive(rs)&&rs.epoch===backupEpoch)confirmRestore(snap);}
  catch(e){if(restoreActive(rs)){rs.error=e.message;rs.upgrade=e.code==='UPGRADE';}}
  finally{rs.loading=false;restorePanel(rs);}
 }
@@ -260,13 +365,13 @@ async function connectPairing(text){
  if(!snapshot){setDrivePhase('ready');closeModal();toast('Drive conectado. Aún no hay ninguna copia en Drive.');driveGoReal();return;}
  if(!B.eligible(state.real)){
   // Empty or demo-only local portfolio: import directly.
-  setDrivePhase('ready');closeModal();await applyRestore(snapshot.data);return;
+  setDrivePhase('ready');closeModal();await applyRestore(snapshot.data,{createdAt:snapshot.createdAt,digest:snapshot.digest,fromLatest:true});return;
  }
  setDrivePhase('ready');closeModal();
  const d=snapshot.data;
  confirmation(`Se ha descargado tu última copia de Drive (${backupTime(snapshot.createdAt)}): ${d.purchases.length} compras, ${d.sales.length} ventas y ${d.dividends.length} dividendos. ¿Sustituir tu cartera local actual por esa copia? Se guardará una copia previa del estado actual. Si cancelas, se conservará tu cartera local y pasará a ser la copia de Drive al sincronizar.`,
-  ()=>applyRestore(d),
-  ()=>{toast('Se conserva tu cartera local; se sincronizará con Drive.');backupObserve(true,true);});
+  ()=>applyRestore(d,{createdAt:snapshot.createdAt,digest:snapshot.digest,fromLatest:true}),
+  ()=>{toast('Se conserva tu cartera local; se sincronizará con Drive.');backupRememberKnown(snapshot);backupObserve(true,true);});
 }
 
 globalThis.BurtsaPairingConnect=text=>{connectPairing(String(text||'')).catch(e=>toast(e.message||'No se pudo conectar con el código de emparejamiento.',true));};
@@ -276,10 +381,14 @@ function backupAction(a,id){
   case'backupStart':driveStart();return true;
   case'backupVerify':verifyDrive(true);return true;
   case'backupCode':copyBackupCode();return true;
-  case'backupDisconnect':closeModal();confirmation('¿Desconectar Drive? La cartera personal quedará en solo lectura. Los archivos ya guardados y los datos del navegador se conservan.',()=>{try{B.disconnect();backupEpoch++;driveProof=null;backupDriveError='';setDrivePhase('locked');toast('Drive desconectado. La cartera personal queda en solo lectura.');}catch{toast('No se pudo retirar la conexión.',true);}});return true;
+  case'backupDisconnect':closeModal();confirmation('¿Desconectar Drive? La cartera personal quedará en solo lectura. Los archivos ya guardados y los datos del navegador se conservan.',()=>{try{B.disconnect();backupEpoch++;driveProof=null;backupDriveError='';backupConflictInfo=null;backupConflict=false;setDrivePhase('locked');toast('Drive desconectado. La cartera personal queda en solo lectura.');}catch{toast('No se pudo retirar la conexión.',true);}});return true;
   case'backupNow':if(!B.eligible(state.real)){toast('No hay operaciones personales para guardar.',true);return true;}backupLastTry=0;backupObserve(true).then(()=>{backupPump(true);if(!B.settings().enabled)toast(backupLocalError||'Copia local creada. Conecta Drive para protegerla fuera del navegador.',!!backupLocalError);});return true;
   case'backupHistory':openBackupHistory();return true;
   case'backupRestore':openRestore(B.settings().endpoint?'drive':'local');return true;
+  case'backupConflictResolve':backupConflictModal();return true;
+  case'backupConflictImport':backupResolveConflict('import');return true;
+  case'backupConflictOverwrite':backupResolveConflict('overwrite');return true;
+  case'backupConflictLater':backupResolveConflict('later');return true;
   case'backupPair':openPairing();return true;
   case'backupPairImport':openPairImport();return true;
   case'backupPairCopy':{const el=$('#pairCodeText');if(el){el.select();(navigator.clipboard?.writeText(el.value)||Promise.reject()).then(()=>toast('Código copiado. Trátalo como una contraseña.')).catch(()=>toast('Pulsa Ctrl+C para copiar el código.'));}return true;}

@@ -6,7 +6,7 @@ const symbolOK=s=>typeof s==='string'&&/^[A-Z0-9._-]{1,16}:[A-Z0-9._-]{1,32}$/.t
 const endpointOK=s=>typeof s==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,250}\/exec$/.test(s);
 const tokenOK=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const read=(k,storage=localStorage)=>{try{return storage.getItem(k)||'';}catch{return '';}};
-function settings(){let p={};try{p=JSON.parse(read(SETTINGS)||'{}')||{};}catch{}return {endpoint:endpointOK(p.endpoint)?p.endpoint:'',interval:[1,5,10,15,30].includes(p.interval)?p.interval:5,auto:p.auto===true,remember:p.remember===true,lastAttempt:Number.isFinite(p.lastAttempt)?p.lastAttempt:0,authRejected:p.authRejected===true};}
+function settings(){let p={};try{p=JSON.parse(read(SETTINGS)||'{}')||{};}catch{}return {endpoint:endpointOK(p.endpoint)?p.endpoint:'',interval:[1,5,10,15,30].includes(p.interval)?p.interval:15,auto:p.auto!==false,remember:p.remember===true,lastAttempt:Number.isFinite(p.lastAttempt)?p.lastAttempt:0,lastSuccess:Number.isFinite(p.lastSuccess)?p.lastSuccess:0,authRejected:p.authRejected===true};}
 function save(s){localStorage.setItem(SETTINGS,JSON.stringify(s));}
 function token(){return read(TOKEN,sessionStorage)||read(TOKEN);}
 function saveToken(t,remember){if(!t){sessionStorage.removeItem(TOKEN);localStorage.removeItem(TOKEN);return;}const target=remember?localStorage:sessionStorage,other=remember?sessionStorage:localStorage;target.setItem(TOKEN,t);other.removeItem(TOKEN);}

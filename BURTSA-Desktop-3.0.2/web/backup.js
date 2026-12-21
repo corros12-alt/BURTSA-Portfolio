@@ -9,7 +9,19 @@ const legacyNameOK=x=>typeof x==='string'&&/^BURTSA-\d{4}-\d{2}-\d{2}T\d{2}-\d{2
 const nameOK=x=>x===LATEST||legacyNameOK(x);
 const dateFromName=x=>legacyNameOK(x)?x.slice(7,17)+'T'+x.slice(18,20)+':'+x.slice(21,23)+':'+x.slice(24,26)+'.'+x.slice(27,30)+'Z':'';
 const safeDate=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x;
-function settings(){try{const p=JSON.parse(localStorage.getItem(PREF)||'{}');return {endpoint:endpointOK(p.endpoint)?p.endpoint:'',folderId:folderOK(p.folderId)?p.folderId:'',enabled:p.enabled===true,remember:p.remember===true,enabledAt:safeDate(p.enabledAt)?p.enabledAt:'',last:safeDate(p.last)?p.last:'',lastFile:typeof p.lastFile==='string'?p.lastFile.slice(0,200):''};}catch{return {endpoint:'',folderId:'',enabled:false,remember:false,enabledAt:'',last:'',lastFile:''};}}
+function settings(){try{const p=JSON.parse(localStorage.getItem(PREF)||'{}');return {endpoint:endpointOK(p.endpoint)?p.endpoint:'',folderId:folderOK(p.folderId)?p.folderId:'',enabled:p.enabled===true,remember:p.remember===true,enabledAt:safeDate(p.enabledAt)?p.enabledAt:'',last:safeDate(p.last)?p.last:'',lastFile:typeof p.lastFile==='string'?p.lastFile.slice(0,200):'',knownCreatedAt:safeDate(p.knownCreatedAt)?p.knownCreatedAt:'',knownDigest:tokenOK(p.knownDigest)?p.knownDigest:'',dismissedCreatedAt:safeDate(p.dismissedCreatedAt)?p.dismissedCreatedAt:''};}catch{return {endpoint:'',folderId:'',enabled:false,remember:false,enabledAt:'',last:'',lastFile:'',knownCreatedAt:'',knownDigest:'',dismissedCreatedAt:''};}}
+// Cross-device conflict guard: remember the Drive snapshot this device last
+// saved or imported. A remote snapshot newer than that record was written by
+// another device and must never be overwritten silently. Settings written by
+// older versions simply have no record yet.
+function remoteSuspicious(s,remoteCreatedAt){
+ if(!safeDate(remoteCreatedAt))return false;
+ if(s.knownCreatedAt)return remoteCreatedAt>s.knownCreatedAt;
+ // Legacy settings without a record: anything created after this device's
+ // last confirmed save (or with no confirmed save at all) may be foreign.
+ return !s.last||remoteCreatedAt>s.last;
+}
+function withKnown(s,meta){return {...s,knownCreatedAt:safeDate(meta?.createdAt)?meta.createdAt:'',knownDigest:tokenOK(meta?.digest)?meta.digest:'',dismissedCreatedAt:s.dismissedCreatedAt&&meta?.createdAt&&s.dismissedCreatedAt>meta.createdAt?s.dismissedCreatedAt:''};}
 function token(){try{return sessionStorage.getItem(SECRET)||localStorage.getItem(SECRET)||'';}catch{return '';}}
 function saveConnection(s,t){if(!endpointOK(s.endpoint)||!tokenOK(t)||!folderOK(s.folderId))throw Error('Conexión no válida.');const a=s.remember?localStorage:sessionStorage,b=s.remember?sessionStorage:localStorage;a.setItem(SECRET,t);b.removeItem(SECRET);localStorage.setItem(PREF,JSON.stringify(s));}
 function saveSettings(s){localStorage.setItem(PREF,JSON.stringify(s));}
@@ -242,7 +254,7 @@ async function verifySnapshot(M,body,hash,name=''){
  const raw=JSON.parse(body),d=raw?.data;
  if(raw?.format!=='BURTSA Portfolio'||raw.version!==1||raw.mode!=='real'||!safeDate(raw.createdAt)||!d||!Array.isArray(d.purchases)||!Array.isArray(d.sales)||!Array.isArray(d.dividends))throw Error('Copia de cartera personal no válida.');
  if(name&&name!==LATEST&&(!legacyNameOK(name)||dateFromName(name)!==raw.createdAt||filename({createdAt:raw.createdAt,id:hash})!==name))throw Error('La copia no coincide con el archivo seleccionado.');
- return {data:M.normalize(d),createdAt:raw.createdAt};
+ return {data:M.normalize(d),createdAt:raw.createdAt,digest:hash};
 }
 async function call(connection,action,r=null){
  if(!endpointOK(connection.endpoint)||!tokenOK(connection.token))throw Error('Configura primero la conexión con Drive.');
@@ -280,6 +292,6 @@ function decodePairing(text){
  }catch{throw Error('El código de emparejamiento no es válido. Escanea el QR de nuevo o pega el código completo.');}
 }
 
-const api={encodePairing,decodePairing,LATEST,LIMIT,MAX_BYTES,endpointOK,tokenOK,folderOK,settings,token,saveConnection,saveSettings,disconnect,digest,eligible,prepare,record,shouldCapture,load,put,remove,prune,filename,nameOK,dateFromName,script,call,verifySnapshot};
+const api={encodePairing,decodePairing,remoteSuspicious,withKnown,safeDate,LATEST,LIMIT,MAX_BYTES,endpointOK,tokenOK,folderOK,settings,token,saveConnection,saveSettings,disconnect,digest,eligible,prepare,record,shouldCapture,load,put,remove,prune,filename,nameOK,dateFromName,script,call,verifySnapshot};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BurtsaBackup=api;
 })(globalThis);
