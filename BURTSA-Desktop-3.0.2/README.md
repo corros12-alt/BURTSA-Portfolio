@@ -1,6 +1,10 @@
-# BURTSA Portfolio 3.0.3 · Escritorio
+# BURTSA Portfolio 3.0.4 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
+
+## Novedades 3.0.4: resultado en euros en posiciones en divisa extranjera
+
+Mi cartera muestra el resultado y la rentabilidad de cada posición en euros: valor actual convertido con el tipo de cambio vigente menos el coste en euros, incluyendo el efecto divisa, aunque falte el precio original de compra en esa divisa. Cuando ese precio consta, la línea secundaria muestra también el resultado en la divisa del valor. Se indica el tipo de cambio aplicado y su fecha; si no se puede obtener uno nuevo se usa el último conocido, señalado como tal, y sin ningún cambio conocido el resultado queda en blanco. Los totales de cartera incluyen estas posiciones convertidas.
 
 ## Novedades 3.0.3: eliminar una compra y emparejamiento con QR
 
@@ -51,6 +55,6 @@ Las actualizaciones comprueban Releases del repositorio público, verifican una 
 
 ## Pruebas y estado
 
-31 suites automatizadas (modelo, divisas, ventas FIFO, cotizaciones, Google, copias, dividendos, simulación, fiscalidad, alertas, migración, integridad de datos e IPC simulado; edición y eliminación de compras y UI, copia única V3) aprobadas. Los binarios x64 se empaquetaron desde Linux con el runtime oficial Electron verificado por SHA-256 y NSIS, y la edición 3.0.3 está probada en Windows. Los binarios no están firmados digitalmente.
+32 suites automatizadas (modelo, divisas, ventas FIFO, cotizaciones, Google, copias, dividendos, simulación, fiscalidad, alertas, migración, integridad de datos e IPC simulado; edición y eliminación de compras y UI, copia única V3) aprobadas. Los binarios x64 se empaquetaron desde Linux con el runtime oficial Electron verificado por SHA-256 y NSIS, y la edición 3.0.3 está probada en Windows. Los binarios no están firmados digitalmente.
 
 Licencia del proyecto: GNU GPL v3. Electron y Chromium incluyen sus propias licencias de terceros en el paquete.
