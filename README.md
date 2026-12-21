@@ -67,6 +67,8 @@ Ten en cuenta que la cartera del móvil es independiente de la del PC y no se si
 
 Huella SHA-256 de la APK: `b0a87a6feaec861fba4dbffe6e5b2ccbf73e74a5c5ee64d17d794850ddc12c16`.
 
+El código fuente de la edición de Android está en la carpeta [`android/`](android/), con instrucciones para recompilar la APK con tu propia clave de firma.
+
 ## ¿Qué es BURTSA?
 
 BURTSA centraliza el seguimiento de tus inversiones personales, tanto si realizas una única compra como si construyes tus posiciones mediante varias operaciones en distintas fechas. Permite controlar qué has comprado, a qué precio, qué has vendido y cómo evoluciona tu cartera.
