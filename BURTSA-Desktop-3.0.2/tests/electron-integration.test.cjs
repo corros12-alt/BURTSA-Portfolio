@@ -9,7 +9,7 @@ try{
  const s=makeStorage(dir);assert.equal(s.load(),original);assert.equal(fs.readFileSync(migration,'utf8'),original);
  const changed=JSON.stringify({...old,real:{...old.real,purchases:[{ticker:'BBVA.MC',qty:9}]}});
  s.save(changed);assert.equal(s.load(),changed);assert.equal(fs.readFileSync(migration,'utf8'),original);
- s.backupForUpdate();assert.equal(fs.readFileSync(path.join(dir,'cartera-preactualizacion-3.0.4.json'),'utf8'),changed);
+ s.backupForUpdate();assert.equal(fs.readFileSync(path.join(dir,'cartera-preactualizacion-3.0.5.json'),'utf8'),changed);
  assert.throws(()=>s.save('{}'));assert.equal(fs.readFileSync(file,'utf8'),changed);
  fs.writeFileSync(file,'damaged');assert.throws(()=>s.load());assert.throws(()=>s.save(changed));assert.equal(fs.readFileSync(file,'utf8'),'damaged');
  const api='https://api.github.com/repos/corros12-alt/BURTSA-Portfolio/releases?per_page=30',base={method:'GET',type:'application/json',accept:'application/json',body:''};

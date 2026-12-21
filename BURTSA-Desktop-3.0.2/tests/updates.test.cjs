@@ -6,7 +6,7 @@ function release(tag,{prerelease=true,draft=false,assetType='installer',url=null
  return {tag_name:tag,prerelease,draft,body:'<script>not executable</script>',published_at:'2026-12-18T18:00:00Z',assets:[{name,state:'uploaded',size:1000,browser_download_url:url||U.BASE+'/download/'+tag+'/'+name,digest:'sha256:'+'a'.repeat(64)}]};
 }
 (async()=>{
- assert.equal(U.CURRENT,'v3.0.4-desktop.1');
+ assert.equal(U.CURRENT,'v3.0.5-desktop.1');
  assert.equal(U.newest([release(U.CURRENT)],true,'v2.17.0-desktop.1').tag,U.CURRENT);
  assert.equal(U.compare('v2.18.0-desktop.10','v2.18.0-desktop.2'),1);
  assert.equal(U.compare('v2.18.0','v2.18.0-desktop.1'),1);

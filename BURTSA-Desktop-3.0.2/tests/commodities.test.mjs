@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 const require=createRequire(import.meta.url), M=require('../web/model.js');globalThis.Burtsa=M;
 const Market=globalThis.Market=require('../web/market.js'),C=globalThis.Catalog=require('../web/catalog.js'),G=require('../web/google.js'),F=require('../web/fiscal.js'),I=require('../web/import.js');
 const all=C.search('','','commodity');
-assert.equal(all.length,23);
+assert.equal(all.length,27);
 assert.ok(all.every(x=>x.type!=='Acción'&&x.price===null));
 for (const [q,symbol,isin] of [['oro','ETR:PPFB','IE00B4ND3602'],['plata','BIT:PHAG','JE00B1VS3333'],['petróleo','ETR:OD7F','GB00B15KXV33'],['gas natural','ETR:OD7L','JE00BN7KB334'],['café','ETR:OD7B','JE00BN7KB557'],['cacao','BIT:COCO','JE00B2QXZK10'],['trigo','EPA:WEATP','JE00BN7KB664'],['cobre','ETR:OD7C','GB00B15KXQ89'],['maíz','ETR:OD7D','JE00BN7KB441']]) {
  const x=C.search(q,'','commodity').find(x=>x.googleSymbol===symbol);
@@ -12,7 +12,11 @@ for (const [q,symbol,isin] of [['oro','ETR:PPFB','IE00B4ND3602'],['plata','BIT:P
  assert.ok(C.search(isin).some(x=>x.googleSymbol===symbol));
 }
 assert.ok(C.search('','ETR','ETC').every(x=>x.marketId==='ETR'&&x.type==='ETC'));
-assert.ok(C.search('ETF').every(x=>x.type==='ETF'));assert.ok(C.search('ETC').every(x=>x.type==='ETC'));
+assert.ok(C.search('ETF').every(x=>x.type==='ETF'));
+// "ETC" is also the exact BME symbol of Energy Solar Tech, so that share
+// legitimately appears alongside the commodity ETCs.
+assert.ok(C.search('ETC').every(x=>x.type==='ETC'||x.googleSymbol==='BME:ETC'));
+assert.equal(C.search('ETC')[0].googleSymbol,'BME:ETC');
 assert.ok(!C.matchesType({type:'ETF',name:'Gold Miners ETF'},'commodity'));
 assert.ok(!C.matchesType({type:'Acción',name:'Copper Company'},'commodity'));
 assert.ok(C.matchesType({type:'ETF',name:'WisdomTree Broad Commodities UCITS ETF'},'commodity'));

@@ -9,7 +9,8 @@ const state={mode:'real',real:M.normalize(M.demo())};
 const B={...Base,settings:()=>({...prefs}),token:()=>key,saveSettings:s=>prefs={...s},load:async()=>[...records.values()],put:async r=>records.set(r.id,{...r}),remove:async ids=>ids.forEach(id=>records.delete(id)),call:async(c,action,r)=>{
  assert.equal(c.endpoint,endpoint);assert.equal(c.token,key);
  if(action==='test'){tests++;if(failTest)throw Error('offline');return {ok:true,version,folderId:wrongFolder?'other-folder-123456':folderId};}
- assert.equal(action,'save');assert.equal(c.folderId,folderId);if(failSave)throw Error('offline');saves.push(r.id);return {ok:true,name:Base.LATEST};
+ if(action==='list')return {ok:true,version:3,folderId,copies:[],cursor:''};
+ assert.equal(action,'save');assert.equal(c.folderId,folderId);if(failSave)throw Error('offline');saves.push(r.id);return {ok:true,name:Base.LATEST,digest:r.id};
 }};
 const ctx=vm.createContext({BurtsaBackup:B,M,state,ledgerTrusted:true,$:()=>null,$$:()=>[],toast(){},queueMicrotask,console});
 vm.runInContext(await readFile(new URL('../web/backup-ui.js',import.meta.url),'utf8'),ctx);
