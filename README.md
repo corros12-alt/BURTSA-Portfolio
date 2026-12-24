@@ -46,7 +46,7 @@ Novedades de la 3.0.9:
 | Edición | Descripción | Descarga |
 |---|---|---|
 | 🖥️ **Instalador** | Instala BURTSA en tu equipo y crea un acceso directo en el menú Inicio. | **[Descargar EXE](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.9-desktop.1/BURTSA-Setup-3.0.9-Windows-x64.exe)** |
-| 📦 **Portable** | Sin instalación: descomprime el ZIP en una carpeta y ejecuta BURTSA Portfolio.exe. | **[Descargar ZIP portable](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.9-desktop.1/BURTSA-Portable-3.0.9-Windows-x64.zip)** |
+| 📦 **Portable** | Sin instalación: descomprime el archivo 7z en una carpeta y ejecuta BURTSA.exe. | **[Descargar portable 7z](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.9-desktop.1/BURTSA-Portable-3.0.9-Windows-x64.7z)** |
 | 💻 Código fuente de escritorio | Para consultar, modificar o compilar el proyecto. | [Código fuente ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.9-desktop.1/BURTSA-Desktop-3.0.9-Codigo.zip) |
 | 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.9-desktop.1/Manual-BURTSA-3.0.9.txt) |
 | ☁️ Apps Script de copias V3 | Código del proyecto de copias de seguridad de Google Drive. | [BURTSA-AppsScript-Copias-V3.gs](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.0.9-desktop.1/BURTSA-AppsScript-Copias-V3.gs) |
