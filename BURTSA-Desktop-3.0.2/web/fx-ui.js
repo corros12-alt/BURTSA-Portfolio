@@ -3,19 +3,12 @@ const fxChoices=[['EUR','Euro'],['USD','Dólar estadounidense'],['GBP','Libra es
 function currencyOptions(selected){const v=M.fxCurrency(selected)||'EUR',choices=fxChoices.some(x=>x[0]===v)?fxChoices:[...fxChoices,[v,v]];return choices.map(([code,label])=>`<option value="${esc(code)}" ${v===code?'selected':''}>${esc(code)} · ${esc(label)}</option>`).join('');}
 // New purchases use the actual euro settlement, not a quoted exchange rate.
 function buyCurrencyField(currency){return `<label class="full">Divisa de la operación<select name="currency">${currencyOptions(currency)}</select></label>`;}
-function buySettlementField(currency,prior){const foreign=M.fxCurrency(currency)!=='EUR';return `<label data-buy-settlement ${foreign?'':'hidden'}>Importe total pagado (€)<span class="field-help">Cargo del bróker, con comisiones incluidas.</span><input type="number" name="settlement" min="0.000001" max="1000000000000" step="any" value="${esc(prior?.fx?M.cost(prior):'')}" placeholder="Ej. 1.150,00" ${foreign?'required':'disabled'}></label>`;}
-function connectBuySettlement(form,prior,update){
- const e=n=>form.elements.namedItem(n),currency=e('currency'),amount=e('price'),total=e('settlement'),qty=e('qty'),fee=e('fee'),day=e('date');
- const panel=form.querySelector('[data-buy-settlement]'),amountLabel=form.querySelector('[data-fx-amount-label]'),feeLabel=form.querySelector('[data-buy-fee-caption]'),feeHelp=form.querySelector('[data-buy-fee-help]');
- function show(){
-  const c=currency.value,foreign=c!=='EUR';
-  panel.hidden=!foreign;total.required=foreign;total.disabled=!foreign;
-  amountLabel.textContent='Precio unitario ('+c+')';feeLabel.textContent=foreign?'Comisión incluida en el total (€)':'Comisión de compra (€)';
-  feeHelp.textContent=foreign?'No se volverá a sumar al cargo total.':'';
- }
- function read(){return M.purchaseAmountFromTotal(Number(qty.value),Number(amount.value),currency.value,Number(total.value),Number(fee.value),day.value,prior);}
- function setCurrency(c){c=M.fxCurrency(c);if(!/^[A-Z]{3}$/.test(c)||currency.value===c)return;if(![...currency.options].some(o=>o.value===c)){const option=document.createElement('option');option.value=c;option.textContent=c;currency.append(option);}currency.value=c;show();update();}
- currency.addEventListener('change',()=>{show();update();});form.addEventListener('input',update);form.addEventListener('change',update);show();
+function buySettlementField(currency,prior){return `<label data-buy-settlement>Importe total pagado (€)<span class="field-help">Cargo del bróker, con comisiones incluidas. El precio por título se calcula automáticamente.</span><input type="number" name="settlement" min="0.000001" max="1000000000000" step="any" value="${esc(prior?M.cost(prior):'')}" placeholder="Ej. 19500" required></label>`;}
+function connectBuySettlement(form,prior,update,knownRates={}){
+ const e=n=>form.elements.namedItem(n),currency=e('currency'),total=e('settlement'),qty=e('qty'),fee=e('fee'),day=e('date');
+ function read(){return M.purchaseAmountFromSettlement(Number(qty.value),currency.value,Number(total.value),Number(fee.value),day.value,prior,knownRates?.[M.fxCurrency(currency.value)]||null);}
+ function setCurrency(c){c=M.fxCurrency(c);if(!/^[A-Z]{3}$/.test(c)||currency.value===c)return;if(![...currency.options].some(o=>o.value===c)){const option=document.createElement('option');option.value=c;option.textContent=c;currency.append(option);}currency.value=c;update();}
+ currency.addEventListener('change',update);form.addEventListener('input',update);form.addEventListener('change',update);
  return {read,setCurrency};
 }
 function fxFields(currency,prior){const v=M.fxCurrency(currency)||'EUR';return `<label class="full">Divisa de la operación<select name="currency">${currencyOptions(v)}</select></label><div class="full fx-fields" data-fx-panel ${v==='EUR'?'hidden':''}><label>Tipo de cambio <span class="field-help" data-fx-direction>EUR por 1 ${esc(v)}</span><input type="number" step="any" min="0.000000000001" max="1000000" name="fxRate" placeholder="Ej. 0,92" value="${esc(prior?.rate??'')}"></label><button type="button" class="button ghost small" data-fx-lookup>Consultar cambio</button><div class="fx-info" data-fx-info role="status">Usa el cambio efectivo de tu bróker. La consulta ofrece una referencia diaria, no necesariamente el cambio aplicado a tu operación.</div></div>`;}

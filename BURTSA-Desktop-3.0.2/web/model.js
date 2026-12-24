@@ -26,25 +26,47 @@ function operationAmount(amount,currency,rate,day,info={}){
  const eur=amount*rate,fx=validateOperationFx({currency,amount,rate,rateDate:info.rateDate||day,source:info.source,provider:info.provider},day,eur);
  return {eur,fx};
 }
-// The actual debit in EUR includes the commission. Keep the unit price in
-// original currency for market comparisons and derive the effective FX rate
-// only from the actual debit, never from a current/reference quote.
-function purchaseAmountFromTotal(qty,amount,currency,total,fee,day,prior=null){
+// The actual debit in EUR includes the commission, so the form only asks
+// for shares and that total: the euro unit price is (total - fee) / qty,
+// which keeps cost = qty * price + fee identical to the old entry form.
+// The original foreign unit price is only derived when an exchange rate
+// for the purchase date is actually known (the rate already stored on the
+// purchase being edited, or the known rate for that exact date); it is
+// then marked as calculated. Otherwise the purchase simply has no fx
+// record, as legacy foreign purchases already may, and the euro result
+// keeps working. No rate is ever invented.
+const dayDistance=(a,b)=>Math.abs(Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000;
+// A stored original price is only believable if its rate is compatible with
+// a known rate from around the purchase date. The old form could derive an
+// absurd rate (e.g. 4.875 EUR/USD from 40 USD against 195 EUR), which made
+// an impossible euro/foreign price pair look mathematically coherent.
+function fxRatePlausible(rate,known,day){
+ if(!known||!isNum(known.rate,.000000000001,1e6)||!validDate(known.date)||dayDistance(known.date,day)>7)return true;
+ return Math.abs(rate/known.rate-1)<=.1;
+}
+function purchaseAmountFromSettlement(qty,currency,total,fee,day,prior=null,known=null){
  currency=fxCurrency(currency);
- if(!isNum(qty,.000001,1e9)||!isNum(amount,.000001,1e9)||!isNum(fee,0,1e9))throw Error('Indica títulos y precio positivos, y una comisión no negativa.');
- if(currency==='EUR'){
-  const eurTotal=qty*amount+fee;
-  if(eurTotal>1e12)throw Error('El importe total supera el límite permitido.');
-  return {eur:amount,fx:null,total:eurTotal};
- }
- if(!/^[A-Z]{3}$/.test(currency)||!isNum(total,.000001,1e12)||total<=fee)throw Error('Introduce el importe total pagado en euros, incluidas las comisiones. Debe ser mayor que la comisión.');
- // An unchanged historical purchase must retain the saved rate and its source.
- if(prior?.fx&&prior.date===day&&prior.qty===qty&&prior.fee===fee&&fxCurrency(prior.fx.currency)===currency&&prior.fx.amount===amount&&Math.abs(cost(prior)-total)<=1e-8){
-  return {eur:prior.price,fx:prior.fx,total:cost(prior)};
- }
- const eur=(total-fee)/qty,rate=eur/amount;
+ if(!isNum(qty,.000001,1e9)||!isNum(fee,0,1e9))throw Error('Indica un número de títulos positivo y una comisión no negativa.');
+ if(!isNum(total,.000001,1e12)||total<=fee)throw Error('Introduce el importe total pagado en euros, incluidas las comisiones. Debe ser mayor que la comisión.');
+ const eur=(total-fee)/qty;
  if(!isNum(eur,.000001,1e9))throw Error('Revisa el importe pagado, el número de títulos y la comisión.');
- const fx=validateOperationFx({currency,amount,rate,rateDate:day,source:'manual'},day,eur);
+ if(currency==='EUR')return {eur,fx:null,total};
+ if(!/^[A-Z]{3}$/.test(currency))throw Error('Revisa la divisa de la operación.');
+ const priorFx=prior?.fx&&fxCurrency(prior.fx.currency)===currency&&isNum(prior.fx.rate,.000000000001,1e6)&&fxRatePlausible(prior.fx.rate,known,day)?prior.fx:null;
+ // An unchanged historical purchase must retain its saved original price,
+ // rate and source exactly as recorded, provided that record is coherent.
+ if(priorFx&&prior.date===day&&prior.qty===qty&&prior.fee===fee&&Math.abs(cost(prior)-total)<=1e-8){
+  return {eur:prior.price,fx:priorFx,total:cost(prior)};
+ }
+ // Anything changed (shares, total, fee, currency or date): the previous
+ // original price no longer applies. Derive a new one only from a rate
+ // known for the exact purchase date, marked as calculated; otherwise the
+ // purchase simply has no original price. Never keep an incompatible pair.
+ let rate=null;
+ if(known&&known.date===day&&isNum(known.rate,.000000000001,1e6))rate=known.rate;
+ else if(priorFx&&prior.date===day&&priorFx.rateDate===day)rate=priorFx.rate;
+ if(rate===null)return {eur,fx:null,total};
+ const fx=validateOperationFx({currency,amount:eur/rate,rate,rateDate:day,source:'reference',provider:'Calculado'},day,eur);
  return {eur,fx,total};
 }
 // Sequential attribution: price changes at acquisition FX, then changes in FX
@@ -69,7 +91,14 @@ function validatePurchase(p){
 function replacePurchase(data,id,changes){
  const index=data.purchases.findIndex(p=>p.id===id);
  if(index<0)throw Error('La compra original ya no existe.');
- const edited=validatePurchase({...data.purchases[index],...changes,id});
+ const merged={...data.purchases[index],...changes,id};
+ // An explicit fx:null (the simplified form found no coherent original
+ // price) must remove the stored one, not resurrect it through the merge.
+ // Likewise, a price change without an fx record drops an original price
+ // that no longer matches the euro price instead of keeping both.
+ if('fx' in changes&&!changes.fx)delete merged.fx;
+ else if(!('fx' in changes)&&merged.fx&&Math.abs(merged.fx.amount*merged.fx.rate-merged.price)>Math.max(1e-8,Math.abs(merged.price)*1e-10))delete merged.fx;
+ const edited=validatePurchase(merged);
  const next={...data,purchases:data.purchases.map((p,i)=>i===index?edited:p)};
  return normalize(next);
 }
@@ -292,7 +321,7 @@ function recordQuote(d,t,q){
 }
 function clearQuote(d,t){delete d.quotes[t];if(d.nativeQuotes)delete d.nativeQuotes[t];}
 function validateMarketLink(l){if(!l||!validTicker(l.ticker)||!validTicker(l.code)||!validTicker(l.exchange)||l.ticker!==`${l.code}.${l.exchange}`||!['Acción','ETF','ETC','ETN'].includes(l.type))throw Error('Vínculo de mercado no válido.');return {ticker:l.ticker,code:l.code,exchange:l.exchange,type:l.type,isin:/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(l.isin||'')?l.isin:'',currency:String(l.currency||'').slice(0,8),name:String(l.name||'').slice(0,100)};}
-function normalize(data){if(!data||data.version!==1||!Array.isArray(data.purchases)||!data.quotes||typeof data.quotes!=='object'||Array.isArray(data.quotes)||data.purchases.length>20000)throw Error('Archivo incompatible con BURTSA Portfolio V1.');const ids=new Set(),meta=new Map();let totalCost=0;const purchases=data.purchases.map(p=>{p=validatePurchase(p);if(ids.has(p.id))throw Error('Hay identificadores de compra duplicados.');ids.add(p.id);const other=meta.get(p.ticker);if(other&&(other.type!==p.type||(other.isin&&p.isin&&other.isin!==p.isin)))throw Error('Un mismo símbolo tiene datos de activo incompatibles.');meta.set(p.ticker,{type:p.type,isin:p.isin||other?.isin||''});totalCost+=cost(p);if(totalCost>1e14)throw Error('La cartera excede el límite de importes de V1.');return p;});const quotes=Object.create(null);for(const [k,q] of Object.entries(data.quotes)){if(!validTicker(k)||k!==ticker(k))throw Error('Símbolo de cotización no válido.');quotes[k]=validateQuote(q);}const nativeQuotes=Object.create(null);if(data.nativeQuotes!==undefined){if(!data.nativeQuotes||typeof data.nativeQuotes!=='object'||Array.isArray(data.nativeQuotes))throw Error('Cotizaciones en moneda local no válidas.');for(const [k,q] of Object.entries(data.nativeQuotes)){if(!validTicker(k))throw Error('Símbolo de cotización no válido.');nativeQuotes[k]=validateNativeQuote(q);}}const marketLinks=Object.create(null);if(data.marketLinks&&typeof data.marketLinks==='object'&&!Array.isArray(data.marketLinks)){for(const [k,l] of Object.entries(data.marketLinks)){if(!validTicker(k))throw Error('Símbolo vinculado no válido.');marketLinks[k]=validateMarketLink(l);}}const googleLinks=Object.create(null);if(data.googleLinks&&typeof data.googleLinks==='object'&&!Array.isArray(data.googleLinks)){for(const [k,v] of Object.entries(data.googleLinks)){if(!validTicker(k)||typeof v!=='string'||!/^[A-Z0-9._-]{1,16}:[A-Z0-9._-]{1,32}$/.test(v))throw Error('Símbolo de Google Finance no válido.');googleLinks[k]=v;}}const rawSales=data.sales??[];if(!Array.isArray(rawSales)||rawSales.length>20000)throw Error('Historial de ventas no válido.');let totalSales=0;const sales=rawSales.map(s=>{s=validateSale(s);if(ids.has(s.id))throw Error('Hay identificadores de operación duplicados.');ids.add(s.id);totalSales+=s.gross;if(totalSales>1e14)throw Error('El historial excede el límite de importes.');return s;});const rawSplits=data.splits??[];if(!Array.isArray(rawSplits)||rawSplits.length>2000)throw Error('Historial de splits no válido.');const splitDates=new Set(),splits=rawSplits.map(s=>{const x=validateSplit(s),key=x.ticker+'|'+x.date;if(ids.has(x.id)||splitDates.has(key))throw Error('Ya existe un split del mismo valor en esa fecha.');ids.add(x.id);splitDates.add(key);return x;});for(const s of splits)if(s.cashQty&&splits.some(x=>x.ticker===s.ticker&&x.date>s.date&&x.date<=s.cashDate))throw Error('Hay otro split antes de la liquidación de fracciones. Registra la liquidación por separado en la fecha y unidades correctas.');const rawDividends=data.dividends??[];if(!Array.isArray(rawDividends)||rawDividends.length>20000)throw Error('Historial de dividendos no válido.');const dividends=rawDividends.map(d=>{const x=validateDividend(d);if(ids.has(x.id))throw Error('Hay identificadores de operación duplicados.');ids.add(x.id);return x;});const rawEvents=data.dividendEvents??[];if(!Array.isArray(rawEvents)||rawEvents.length>20000)throw Error('Historial automático de dividendos no válido.');const seenEvents=new Set();const dividendEvents=rawEvents.map(e=>{const x=validateDividendEvent(e);if(seenEvents.has(x.id))throw Error('Dividendo de mercado duplicado.');seenEvents.add(x.id);return x;});const history=validateHistory(data.history??[]);const rawAlerts=data.alerts??[];if(!Array.isArray(rawAlerts)||rawAlerts.length>2000)throw Error('Lista de alertas no válida.');const alertIds=new Set(),alerts=rawAlerts.map(a=>{const x=validateAlert(a);if(alertIds.has(x.id))throw Error('Hay alertas duplicadas.');alertIds.add(x.id);return x;});const fxRates=validateFxRates(data.fxRates,quotes);const result={version:1,purchases,sales,splits,dividends,dividendEvents,alerts,history,quotes,nativeQuotes,fxRates,marketLinks,googleLinks};for(const t of new Set(splits.map(s=>s.ticker))){const day=lastSplitDate(result,t);if(quotes[t]?.date<day)delete quotes[t];if(nativeQuotes[t]?.date<day)delete nativeQuotes[t];}fifo(result);return result;}
+function normalize(data){if(!data||data.version!==1||!Array.isArray(data.purchases)||!data.quotes||typeof data.quotes!=='object'||Array.isArray(data.quotes)||data.purchases.length>20000)throw Error('Archivo incompatible con BURTSA Portfolio V1.');const ids=new Set(),meta=new Map();let totalCost=0;const purchases=data.purchases.map(p=>{p=validatePurchase(p);if(ids.has(p.id))throw Error('Hay identificadores de compra duplicados.');ids.add(p.id);const other=meta.get(p.ticker);if(other&&(other.type!==p.type||(other.isin&&p.isin&&other.isin!==p.isin)))throw Error('Un mismo símbolo tiene datos de activo incompatibles.');meta.set(p.ticker,{type:p.type,isin:p.isin||other?.isin||''});totalCost+=cost(p);if(totalCost>1e14)throw Error('La cartera excede el límite de importes de V1.');return p;});const quotes=Object.create(null);for(const [k,q] of Object.entries(data.quotes)){if(!validTicker(k)||k!==ticker(k))throw Error('Símbolo de cotización no válido.');quotes[k]=validateQuote(q);}const nativeQuotes=Object.create(null);if(data.nativeQuotes!==undefined){if(!data.nativeQuotes||typeof data.nativeQuotes!=='object'||Array.isArray(data.nativeQuotes))throw Error('Cotizaciones en moneda local no válidas.');for(const [k,q] of Object.entries(data.nativeQuotes)){if(!validTicker(k))throw Error('Símbolo de cotización no válido.');nativeQuotes[k]=validateNativeQuote(q);}}const marketLinks=Object.create(null);if(data.marketLinks&&typeof data.marketLinks==='object'&&!Array.isArray(data.marketLinks)){for(const [k,l] of Object.entries(data.marketLinks)){if(!validTicker(k))throw Error('Símbolo vinculado no válido.');marketLinks[k]=validateMarketLink(l);}}const googleLinks=Object.create(null);if(data.googleLinks&&typeof data.googleLinks==='object'&&!Array.isArray(data.googleLinks)){for(const [k,v] of Object.entries(data.googleLinks)){if(!validTicker(k)||typeof v!=='string'||!/^[A-Z0-9._-]{1,16}:[A-Z0-9._-]{1,32}$/.test(v))throw Error('Símbolo de Google Finance no válido.');googleLinks[k]=v;}}const rawSales=data.sales??[];if(!Array.isArray(rawSales)||rawSales.length>20000)throw Error('Historial de ventas no válido.');let totalSales=0;const sales=rawSales.map(s=>{s=validateSale(s);if(ids.has(s.id))throw Error('Hay identificadores de operación duplicados.');ids.add(s.id);totalSales+=s.gross;if(totalSales>1e14)throw Error('El historial excede el límite de importes.');return s;});const rawSplits=data.splits??[];if(!Array.isArray(rawSplits)||rawSplits.length>2000)throw Error('Historial de splits no válido.');const splitDates=new Set(),splits=rawSplits.map(s=>{const x=validateSplit(s),key=x.ticker+'|'+x.date;if(ids.has(x.id)||splitDates.has(key))throw Error('Ya existe un split del mismo valor en esa fecha.');ids.add(x.id);splitDates.add(key);return x;});for(const s of splits)if(s.cashQty&&splits.some(x=>x.ticker===s.ticker&&x.date>s.date&&x.date<=s.cashDate))throw Error('Hay otro split antes de la liquidación de fracciones. Registra la liquidación por separado en la fecha y unidades correctas.');const rawDividends=data.dividends??[];if(!Array.isArray(rawDividends)||rawDividends.length>20000)throw Error('Historial de dividendos no válido.');const dividends=rawDividends.map(d=>{const x=validateDividend(d);if(ids.has(x.id))throw Error('Hay identificadores de operación duplicados.');ids.add(x.id);return x;});const rawEvents=data.dividendEvents??[];if(!Array.isArray(rawEvents)||rawEvents.length>20000)throw Error('Historial automático de dividendos no válido.');const seenEvents=new Set();const dividendEvents=rawEvents.map(e=>{const x=validateDividendEvent(e);if(seenEvents.has(x.id))throw Error('Dividendo de mercado duplicado.');seenEvents.add(x.id);return x;});const history=validateHistory(data.history??[]);const rawAlerts=data.alerts??[];if(!Array.isArray(rawAlerts)||rawAlerts.length>2000)throw Error('Lista de alertas no válida.');const alertIds=new Set(),alerts=rawAlerts.map(a=>{const x=validateAlert(a);if(alertIds.has(x.id))throw Error('Hay alertas duplicadas.');alertIds.add(x.id);return x;});const fxRates=validateFxRates(data.fxRates,quotes);for(const p of purchases)if(p.fx&&!fxRatePlausible(p.fx.rate,fxRates[fxCurrency(p.fx.currency)],p.date))delete p.fx;for(const s of sales)if(s.fx&&!fxRatePlausible(s.fx.rate,fxRates[fxCurrency(s.fx.currency)],s.date))delete s.fx;const result={version:1,purchases,sales,splits,dividends,dividendEvents,alerts,history,quotes,nativeQuotes,fxRates,marketLinks,googleLinks};for(const t of new Set(splits.map(s=>s.ticker))){const day=lastSplitDate(result,t);if(quotes[t]?.date<day)delete quotes[t];if(nativeQuotes[t]?.date<day)delete nativeQuotes[t];}fifo(result);return result;}
 // A market comparison is independent of today's foreign exchange rate. All
 // ledger, FIFO and summary numbers remain EUR; local figures are derived only.
 const denominationFactor=(from,to)=>from===to?1:from==='GBP'&&to==='GBX'?100:from==='GBX'&&to==='GBP'?.01:null;
@@ -344,5 +373,5 @@ function summary(ps){const invested=ps.reduce((a,p)=>a+p.cost,0);const priced=ps
 function newID(){return globalThis.crypto?.randomUUID?.()??'b_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)}
 function demo(){const date=dateToday(), y=date.slice(0,4);const items=[['BBVA.MC','BBVA','ES0113211835','Acción',120,9.50,1.50,11.50,'01-09'],['ITX.MC','Inditex','ES0148396007','Acción',40,45,2,51,'02-12'],['TEF.MC','Telefónica','ES0178430E18','Acción',300,4,2,3.70,'03-15'],['IBE.MC','Iberdrola','ES0144580Y14','Acción',100,12,0,12,'04-20'],['VWCE.DE','Vanguard FTSE All-World','IE00BK5BQT80','ETF',20,130,3,140,'05-11'],['REP.MC','Repsol','ES0173516115','Acción',100,15,2,14.20,'06-22'],['BBVA.MC','BBVA','ES0113211835','Acción',80,10.75,1,11.50,'03-10']];const d=empty();items.forEach((v,i)=>{const [ticker,name,isin,type,qty,price,fee,q,md]=v;d.purchases.push({id:'demo_'+i,ticker,name,isin,type,qty,price,fee,broker:'Bróker Demo',date:[`${y}-${md}`,date].sort()[0]});d.quotes[ticker]={price:q,date};});const exDate=`${y}-03-20`,paymentDate=`${y}-04-03`;if(validDate(paymentDate))d.dividendEvents.push(validateDividendEvent({ticker:'BBVA.MC',symbol:'BBVA.MC',exDate,paymentDate,currency:'EUR',perShare:.25}));return d;}
 function annual(data,year){const purchases=data.purchases.filter(p=>p.date.slice(0,4)===String(year)).sort((a,b)=>a.date.localeCompare(b.date));const ledger=fifo(data),sales=ledger.sales.filter(s=>s.date.slice(0,4)===String(year));const splits=ledger.splits.filter(s=>s.date.slice(0,4)===String(year));return {purchases,splits,count:purchases.length,invested:purchases.reduce((a,p)=>a+cost(p),0),fees:purchases.reduce((a,p)=>a+p.fee,0),sales,saleCount:sales.length,gross:sales.reduce((a,s)=>a+s.gross,0),saleFees:sales.reduce((a,s)=>a+s.fee,0),net:sales.reduce((a,s)=>a+s.net,0),basis:sales.reduce((a,s)=>a+s.cost,0),gains:cents(sales.reduce((a,s)=>a+Math.max(0,s.gain),0)),losses:cents(sales.reduce((a,s)=>a+Math.min(0,s.gain),0)),realized:cents(sales.reduce((a,s)=>a+s.gain,0))};}
-const api={KEY,empty,dateToday,validDate,ticker,validTicker,fxCurrency,operationAmount,purchaseAmountFromTotal,validateOperationFx,currencyBreakdown,validatePurchase,replacePurchase,deletePurchase,validateSale,validateSplit,splitRatio,splitCashId,saleEntries,lastSplitDate,adjustSplitAlerts,fifo,validateDividend,validateDividendEvent,dividendEventKey,availableQty,dividendShares,detectedDividends,dividendNet,dividendSummary,captureHistory,historyEvolution,validateAlert,alertQuote,alertMet,evaluateAlerts,validateQuote,validateNativeQuote,validateFxRates,recordQuote,clearQuote,validateMarketLink,normalize,positions,trackedAssets,localPosition,saleGrossFromEntry,summary,newID,demo,annual,cost,cents};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Burtsa=api;
+const api={KEY,empty,dateToday,validDate,ticker,validTicker,fxCurrency,operationAmount,purchaseAmountFromSettlement,validateOperationFx,currencyBreakdown,validatePurchase,replacePurchase,deletePurchase,validateSale,validateSplit,splitRatio,splitCashId,saleEntries,lastSplitDate,adjustSplitAlerts,fifo,validateDividend,validateDividendEvent,dividendEventKey,availableQty,dividendShares,detectedDividends,dividendNet,dividendSummary,captureHistory,historyEvolution,validateAlert,alertQuote,alertMet,evaluateAlerts,validateQuote,validateNativeQuote,validateFxRates,recordQuote,clearQuote,validateMarketLink,normalize,positions,trackedAssets,localPosition,saleGrossFromEntry,summary,newID,demo,annual,cost,cents};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Burtsa=api;
 })(globalThis);
