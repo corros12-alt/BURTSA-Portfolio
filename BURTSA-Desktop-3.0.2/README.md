@@ -1,6 +1,14 @@
-# BURTSA Portfolio 3.0.7 · Escritorio
+# BURTSA Portfolio 3.0.9 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
+
+## Novedades 3.0.9: coherencia del precio en divisa extranjera
+
+Un precio original en divisa extranjera que no cuadra con el precio en euros y el tipo de cambio registrado deja de conservarse y mostrarse: ya no pueden convivir un precio medio en euros y otro en divisa incompatibles entre sí. El precio original solo se deriva cuando el cambio de la fecha exacta de compra lo hace matemáticamente coherente, marcado como calculado; sin ese cambio, el resultado principal en euros sigue funcionando.
+
+## Novedades 3.0.8: formulario de compra simplificado
+
+Nueva compra y edición sin campo de precio unitario: se introducen el número de títulos y el importe total pagado en euros, con la comisión incluida en el total, y BURTSA muestra en vivo el precio unitario calculado y el coste total de adquisición. El coste, el coste medio, el FIFO y los informes no cambian. En divisa extranjera ya no se pide el precio unitario original; solo se deriva si consta el tipo de cambio de la fecha exacta de compra, marcado como calculado.
 
 ## Novedades 3.0.7: historial de copias, claves cifradas y notificaciones de alertas
 
