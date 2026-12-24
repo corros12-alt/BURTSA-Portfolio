@@ -39,7 +39,7 @@ function makeStorage(dir){
  function backupForUpdate(){
   if(blocked)throw Error('La cartera no está disponible.');
   const raw=load();if(raw===null)throw Error('No hay cartera guardada.');
-  const dest=path.join(dir,'cartera-preactualizacion-3.0.7.json');
+  const dest=path.join(dir,'cartera-preactualizacion-3.0.9.json');
   atomic(dest,raw);if(fs.readFileSync(dest,'utf8')!==raw)throw Error('No se pudo verificar la copia.');
  }
  return {load,save,backupForUpdate};
