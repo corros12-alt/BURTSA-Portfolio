@@ -8,11 +8,11 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 Icon "..\web\icon.ico"
 UninstallIcon "..\web\icon.ico"
-VIProductVersion "3.0.7.0"
+VIProductVersion "3.0.9.0"
 VIAddVersionKey "ProductName" "BURTSA Portfolio"
-VIAddVersionKey "ProductVersion" "3.0.7"
+VIAddVersionKey "ProductVersion" "3.0.9"
 VIAddVersionKey "FileDescription" "Instalador BURTSA Portfolio"
-VIAddVersionKey "FileVersion" "3.0.7"
+VIAddVersionKey "FileVersion" "3.0.9"
 VIAddVersionKey "LegalCopyright" "BURTSA Portfolio"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TEXT "Instala BURTSA 3 en una ventana independiente. Antes de continuar, cierra completamente BURTSA 2.x o una instancia anterior de BURTSA 3.$\r$\n$\r$\nTu cartera local se conservará en la carpeta de datos de tu usuario. La versión anterior no se desinstala automáticamente."
@@ -40,7 +40,7 @@ Section "BURTSA Portfolio"
   CreateShortcut "$DESKTOP\BURTSA Portfolio 3.lnk" "$INSTDIR\BURTSA.exe"
   CreateShortcut "$SMPROGRAMS\BURTSA Portfolio 3.lnk" "$INSTDIR\BURTSA.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BURTSA-Portfolio-Desktop" "DisplayName" "BURTSA Portfolio 3 (Escritorio)"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BURTSA-Portfolio-Desktop" "DisplayVersion" "3.0.7"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BURTSA-Portfolio-Desktop" "DisplayVersion" "3.0.9"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BURTSA-Portfolio-Desktop" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BURTSA-Portfolio-Desktop" "DisplayIcon" "$INSTDIR\BURTSA.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BURTSA-Portfolio-Desktop" "UninstallString" '"$INSTDIR\Desinstalar-BURTSA.exe"'
