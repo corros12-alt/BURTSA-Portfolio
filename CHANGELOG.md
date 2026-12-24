@@ -1,5 +1,18 @@
 # Historial de versiones
 
+## 3.0.9
+
+- Corrección de coherencia del precio en divisa extranjera: un precio original en divisa que no cuadra con el precio en euros y el tipo de cambio registrado ya no se conserva ni se muestra. El precio original solo se deriva cuando el cambio de la fecha exacta de compra lo hace matemáticamente coherente, marcado como calculado; sin ese cambio, el resultado principal en euros sigue funcionando sin inventar ningún cambio.
+- Edición de Android 3.0.9 con la misma interfaz.
+- 38 suites de pruebas automatizadas superadas.
+
+## 3.0.8
+
+- Formulario de compra simplificado: ya no se pide el precio unitario. Se introducen el número de títulos y el importe total pagado en euros (comisiones incluidas) y BURTSA calcula automáticamente el precio por título y el coste total de adquisición, en nueva compra y en edición.
+- En divisa extranjera, el precio original solo se deriva si consta el tipo de cambio de la fecha exacta de compra, marcado como calculado; sin ese cambio, el resultado principal en euros sigue funcionando sin inventar ningún cambio.
+- Edición de Android 3.0.8 con la misma interfaz.
+- 38 suites de pruebas automatizadas superadas.
+
 ## 3.0.7
 
 - Corrección: la banda de estado de Drive podía aparecer vacía en Mi cartera por una colisión de nombres interna (`historyRows`) introducida con el historial de copias; las instantáneas locales pasan a usar `snapshotRows` y la banda permanece oculta hasta tener contenido.
