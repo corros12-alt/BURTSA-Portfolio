@@ -1,15 +1,15 @@
-# BURTSA Portfolio 3.0.7 — Android (código fuente)
+# BURTSA Portfolio 3.0.9 — Android (código fuente)
 
 Código fuente de la edición de Android de
 [BURTSA Portfolio](https://github.com/corros12-alt/BURTSA-Portfolio),
-correspondiente a la APK 3.0.7-android.1. Incluye el historial de copias
+correspondiente a la APK 3.0.9-android.1. Incluye la corrección de coherencia del precio en divisa extranjera, el formulario de compra simplificado sin precio unitario, el historial de copias
 locales con rotación, las claves cifradas con Android Keystore, las
 notificaciones de alertas de precio, el catálogo español completo, la
 protección de conflictos entre PC y móvil con la copia de Drive y la
 actualización automática de cotizaciones. Licencia GPL-3.0.
 
 Aplicación nativa mínima en Java con WebView que empaqueta la interfaz web
-3.0.7. Paquete `com.burtsa.portfolio`, versión `3.0.7-android.1`,
+3.0.9. Paquete `com.burtsa.portfolio`, versión `3.0.9-android.1`,
 Android 8.0 (API 26) o superior; permiso de Internet y, solo si activas
 las notificaciones de alertas, POST_NOTIFICATIONS (Android 13+).
 
@@ -18,7 +18,7 @@ las notificaciones de alertas, POST_NOTIFICATIONS (Android 13+).
 - `src/com/burtsa/portfolio/MainActivity.java` — app nativa: WebView,
   puente `window.BurtsaNative`, relay HTTPS con destinos autorizados,
   almacenamiento privado de la cartera, importación y exportaciones.
-- `assets/web/` — interfaz de BURTSA 3.0.7 con las adaptaciones de Android
+- `assets/web/` — interfaz de BURTSA 3.0.9 con las adaptaciones de Android
   (`android-bridge.js`, origen `https://burtsa.local/`, textos de
   actualizaciones).
 - `res/` y `AndroidManifest.xml` — recursos y manifiesto.
