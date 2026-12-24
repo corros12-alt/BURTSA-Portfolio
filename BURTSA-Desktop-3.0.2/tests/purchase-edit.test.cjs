@@ -20,10 +20,11 @@ assert.throws(()=>M.replacePurchase(one,'sole',{ticker:'OTHER.MC'}),/No hay comp
 assert.equal(one.purchases[0].qty,10);
 let sp=M.empty();sp.purchases=[buy('split-buy',10,10)];sp.splits=[M.validateSplit({id:'s',ticker:'BBVA.MC',date:'2025-03-01',newShares:2,oldShares:1})];sp=M.normalize(sp);
 const e=M.replacePurchase(sp,'split-buy',{qty:15,price:8});assert.equal(e.purchases[0].qty,15);assert.equal(M.positions(e)[0].qty,30);assert.equal(M.positions(e)[0].avg,4);
-const foreign=M.purchaseAmountFromTotal(10,100,'USD',950,5,'2025-01-02');
+const foreign=M.operationAmount(100,'USD',.945,'2025-01-02');
 let f=M.empty();f.purchases=[M.validatePurchase({...buy('usd',10,foreign.eur,'2025-01-02','BABA.US',5),fx:foreign.fx})];
-const fxEdit=M.purchaseAmountFromTotal(10,110,'USD',1020,5,'2025-01-02',f.purchases[0]);
-const fe=M.replacePurchase(f,'usd',{price:fxEdit.eur,fx:fxEdit.fx});assert.equal(M.cost(fe.purchases[0]),1020);assert.equal(fe.purchases[0].fx.amount,110);
+assert.equal(M.cost(f.purchases[0]),950);
+const fxEdit=M.purchaseAmountFromSettlement(10,'USD',1020,5,'2025-01-02',f.purchases[0]);
+const fe=M.replacePurchase(f,'usd',{price:fxEdit.eur,fx:fxEdit.fx});assert.equal(M.cost(fe.purchases[0]),1020);assert.ok(Math.abs(fe.purchases[0].fx.amount-101.5/.945)<1e-9);assert.equal(fe.purchases[0].fx.provider,'Calculado');
 // Actual UI function bodies run in an isolated presentation fixture.
 const source=fs.readFileSync('web/app.js','utf8');
 let captured='',title='',message='',form,values,guard=true,commitCount=0,errors=[];
@@ -35,7 +36,7 @@ const ctx=vm.createContext({
  btn:(l,a)=>'<button data-action="'+a+'">'+l+'</button>',
  field:(l,n,v)=>'<input name="'+n+'" value="'+v+'">',
  buyCurrencyField:()=>'',buySettlementField:()=>'',fxAmountField:(l,n,v)=>'<input name="'+n+'" value="'+v+'">',pickerMarkup:()=>'',connectPicker(){},
- $:selector=>selector==='#buyForm'?form:{textContent:''},connectBuySettlement:()=>({read:()=>M.purchaseAmountFromTotal(Number(values.qty),Number(values.price),values.currency||'EUR',Number(values.settlement||0),Number(values.fee),values.date)}),
+ $:selector=>selector==='#buyForm'?form:{textContent:''},connectBuySettlement:()=>({read:()=>M.purchaseAmountFromSettlement(Number(values.qty),values.currency||'EUR',Number(values.settlement||0),Number(values.fee),values.date)}),unitFmt:new Intl.NumberFormat('en-US'),
  FormData:class{get(k){return values[k]??'';}},clone:()=>JSON.parse(JSON.stringify(book)),commit:(next,msg)=>{book=M.normalize(next);commitCount++;message=msg;return true;}
 });
 vm.runInContext(source.slice(source.indexOf('function positionLots('),source.indexOf('function positionTable(')),ctx);
@@ -50,9 +51,9 @@ vm.runInContext("openPurchaseEditor('BBVA.MC')",ctx);
 assert.match(title,/Editar compras/);assert.match(captured,/data-id="first"/);assert.match(captured,/data-id="second"/);assert.match(captured,/data-action="delete" data-id="first"/);
 // Editing uses the original (10), not the remaining (0).
 form={ticker:{addEventListener(){}},onsubmit:null};
-values={...book.purchases[0],price:7,fee:1,currency:'EUR',quote:''};
+values={...book.purchases[0],settlement:71,fee:1,currency:'EUR',quote:''};
 vm.runInContext("openBuy('first')",ctx);
-assert.equal(title,'Editar compra');assert.match(captured,/name="qty" value="10"/);
+assert.equal(title,'Editar compra');assert.match(captured,/name="qty" value="10"/);assert.ok(!captured.includes('name="price"'));assert.match(captured,/Precio unitario calculado/);
 form.onsubmit({preventDefault(){}});
 assert.equal(commitCount,1);assert.equal(book.purchases.length,2);assert.equal(book.purchases[0].id,'first');assert.equal(book.purchases[0].price,7);
 assert.equal(M.fifo(book).sales[0].gain,129);assert.equal(message,'Compra actualizada.');
