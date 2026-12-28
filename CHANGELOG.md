@@ -1,5 +1,17 @@
 # Historial de versiones
 
+## 3.1.1
+
+- Catálogo ampliado: 21 ETF/ETC de Lyxor (hoy Amundi) e iShares y 24 ETF Vanguard UCITS verificados por ISIN, incluidos los del Euro Stoxx 50, con cotizaciones en euros.
+- 18 criptomonedas como nuevo tipo de activo «Cripto», con cantidades fraccionarias: Bitcoin, Ethereum, XRP, BNB, Solana, Cardano, Polkadot, Litecoin, Bitcoin Cash, Uniswap y Stellar cotizan en euros con Google Finance; Dogecoin, TRON, Chainlink, Avalanche, Shiba Inu, Toncoin y NEAR, vía EODHD. Si la hoja de Google no devuelve la divisa de un par cripto en euros, BURTSA la deduce del símbolo sin tocar el Apps Script.
+- Asistente de conexión con Google en Configuración: guía paso a paso para crear los Apps Script de cotizaciones y de copias, genera la clave en el dispositivo, copia el código con un botón y verifica la URL antes de guardar la conexión cifrada. Si ya tienes un script creado, permite reconectarlo con tu clave actual sin pegar código ni redesplegar. Solo quedan manuales la autorización y el despliegue en tu cuenta de Google.
+- Edición de Android 3.1.1 con la misma interfaz.
+- 42 suites de pruebas automatizadas superadas.
+
+## 3.1.0
+
+- Versión local no publicada: primera compilación con el catálogo ampliado, las criptomonedas y el asistente de conexión, sustituida por la 3.1.1 con la reconexión usando la clave actual.
+
 ## 3.0.9
 
 - Corrección de coherencia del precio en divisa extranjera: un precio original en divisa que no cuadra con el precio en euros y el tipo de cambio registrado ya no se conserva ni se muestra. El precio original solo se deriva cuando el cambio de la fecha exacta de compra lo hace matemáticamente coherente, marcado como calculado; sin ese cambio, el resultado principal en euros sigue funcionando sin inventar ningún cambio.
