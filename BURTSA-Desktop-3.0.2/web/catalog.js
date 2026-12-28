@@ -161,12 +161,119 @@ add('BIT',[
  ['WEAT','WisdomTree Wheat ETC','JE00BN7KB664','ETC','materias primas commodities trigo wheat agricultura']
 ]);
 add('EPA',[['WEATP','WisdomTree Wheat ETC','JE00BN7KB664','ETC','materias primas commodities trigo wheat agricultura']]);
+/* Lyxor (now Amundi) and iShares UCITS ETFs most used from Spain; ISIN, ticker,
+   venue and EUR trading checked against Amundi/BlackRock factsheets and justETF
+   listings on 2026-12-24. Lyxor was absorbed by Amundi: current names carry
+   Amundi, with Lyxor kept as a search alias. */
+add('ETR',[
+ ['LYSX','Amundi EURO STOXX 50 II UCITS ETF Acc','FR0007054358','ETF','Lyxor Euro Stoxx 50 MSE zona euro'],
+ ['V50A','Amundi Core EURO STOXX 50 UCITS ETF EUR Acc','LU1681047236','ETF','Lyxor Amundi Euro Stoxx 50 C50 zona euro'],
+ ['MWRE','Amundi Core MSCI World UCITS ETF Acc','IE000BI8OT95','ETF','Lyxor Amundi MSCI World mundo global MWRD'],
+ ['LYP5','Amundi Core S&P 500 Swap UCITS ETF Acc','LU1135865084','ETF','Lyxor Amundi SP500 S&P 500'],
+ ['LYMS','Amundi Core Nasdaq-100 Swap UCITS ETF Acc','LU1829221024','ETF','Lyxor Amundi Nasdaq 100 UST'],
+ ['LYY5','Amundi MSCI Europe UCITS ETF Acc','FR0010261198','ETF','Lyxor Amundi MSCI Europe Europa MEU'],
+ ['LYM7','Amundi MSCI Emerging Markets Swap II UCITS ETF EUR Acc','FR0010429068','ETF','Lyxor Amundi emergentes emerging markets LEM'],
+ ['PR10','Amundi Euro Aggregate Bond ESG UCITS ETF Acc','LU2182388236','ETF','Lyxor Amundi bonos euro agregados renta fija EGRI'],
+ ['GLDA','Amundi Physical Gold ETC','FR0013416716','ETC','Lyxor Amundi oro gold materias primas commodities GOLD'],
+ ['SXRT','iShares Core EURO STOXX 50 UCITS ETF EUR (Acc)','IE00B53L3W79','ETF','iShares Euro Stoxx 50 zona euro CSX5'],
+ ['SXRV','iShares Nasdaq 100 UCITS ETF USD (Acc)','IE00B53SZB19','ETF','iShares Nasdaq 100 CNDX'],
+ ['EUNK','iShares Core MSCI Europe UCITS ETF EUR (Acc)','IE00B4K48X80','ETF','iShares MSCI Europe Europa IMAE'],
+ ['SXR7','iShares Core MSCI EMU UCITS ETF EUR (Acc)','IE00B53QG562','ETF','iShares MSCI EMU zona euro CEMU'],
+ ['EUN5','iShares Core EUR Corporate Bond UCITS ETF EUR (Dist)','IE00B3F81R35','ETF','iShares bonos corporativos euro renta fija IEAC'],
+ ['IUSG','iShares Core EUR Corporate Bond UCITS ETF EUR (Acc)','IE00BF11F565','ETF','iShares bonos corporativos euro renta fija IEAA'],
+ ['EUNH','iShares Core Euro Government Bond UCITS ETF EUR (Dist)','IE00B4WXJJ64','ETF','iShares bonos gubernamentales euro deuda publica renta fija IEGA'],
+ ['O630','iShares Core EUR Government Bond UCITS ETF EUR (Acc)','IE0008U15456','ETF','iShares bonos gubernamentales euro deuda publica renta fija IEGS'],
+ ['QDVE','iShares S&P 500 Information Technology Sector UCITS ETF USD (Acc)','IE00B3WJKG14','ETF','iShares SP500 tecnologia information technology sectorial IUIT'],
+ ['QDVW','iShares MSCI World Quality Dividend Advanced UCITS ETF USD (Dist)','IE00BYYHSQ67','ETF','iShares dividendos globales mundo quality dividend WQDV']
+]);
+add('EPA',[
+ ['MSE','Amundi EURO STOXX 50 II UCITS ETF Acc','FR0007054358','ETF','Lyxor Euro Stoxx 50 LYSX zona euro'],
+ ['C50','Amundi Core EURO STOXX 50 UCITS ETF EUR Acc','LU1681047236','ETF','Lyxor Amundi Euro Stoxx 50 V50A zona euro'],
+ ['MWRD','Amundi Core MSCI World UCITS ETF Acc','IE000BI8OT95','ETF','Lyxor Amundi MSCI World mundo global MWRE'],
+ ['UST','Amundi Core Nasdaq-100 Swap UCITS ETF Acc','LU1829221024','ETF','Lyxor Amundi Nasdaq 100 LYMS'],
+ ['MEU','Amundi MSCI Europe UCITS ETF Acc','FR0010261198','ETF','Lyxor Amundi MSCI Europe Europa LYY5'],
+ ['LEM','Amundi MSCI Emerging Markets Swap II UCITS ETF EUR Acc','FR0010429068','ETF','Lyxor Amundi emergentes emerging markets LYM7'],
+ ['EGRI','Amundi Euro Aggregate Bond ESG UCITS ETF Acc','LU2182388236','ETF','Lyxor Amundi bonos euro agregados renta fija PR10'],
+ ['GOLD','Amundi Physical Gold ETC','FR0013416716','ETC','Lyxor Amundi oro gold materias primas commodities GLDA']
+]);
+add('BME',[
+ ['LYXIB','Amundi IBEX 35 UCITS ETF Dist','FR0010251744','ETF','Lyxor Amundi IBEX 35'],
+ ['AMIBX','Amundi IBEX 35 UCITS ETF Acc','FR0010655746','ETF','Lyxor Amundi IBEX 35 acumulacion']
+]);
+add('AMS',[
+ ['CSX5','iShares Core EURO STOXX 50 UCITS ETF EUR (Acc)','IE00B53L3W79','ETF','iShares Euro Stoxx 50 zona euro SXRT'],
+ ['CNDX','iShares Nasdaq 100 UCITS ETF USD (Acc)','IE00B53SZB19','ETF','iShares Nasdaq 100 SXRV'],
+ ['IMAE','iShares Core MSCI Europe UCITS ETF EUR (Acc)','IE00B4K48X80','ETF','iShares MSCI Europe Europa EUNK'],
+ ['CEMU','iShares Core MSCI EMU UCITS ETF EUR (Acc)','IE00B53QG562','ETF','iShares MSCI EMU zona euro SXR7'],
+ ['IEAC','iShares Core EUR Corporate Bond UCITS ETF EUR (Dist)','IE00B3F81R35','ETF','iShares bonos corporativos euro renta fija EUN5'],
+ ['IEGA','iShares Core Euro Government Bond UCITS ETF EUR (Dist)','IE00B4WXJJ64','ETF','iShares bonos gubernamentales euro deuda publica renta fija EUNH']
+]);
+/* Vanguard UCITS ETFs most used from Spain; ISIN, ticker, venue and EUR trading
+   checked against Vanguard factsheets and justETF listings on 2026-12-24. */
+add('ETR',[
+ ['VUAA','Vanguard S&P 500 UCITS ETF USD Acc','IE00BFMXXD54','ETF','Vanguard SP500 S&P 500 acumulacion'],
+ ['VUSA','Vanguard S&P 500 UCITS ETF USD Dist','IE00B3XXRP09','ETF','Vanguard SP500 S&P 500 distribucion dividendos'],
+ ['VWCG','Vanguard FTSE Developed Europe UCITS ETF EUR Acc','IE00BK5BQX27','ETF','Vanguard Europa developed europe VEUA acumulacion'],
+ ['VGEU','Vanguard FTSE Developed Europe UCITS ETF EUR Dist','IE00B945VV12','ETF','Vanguard Europa developed europe VEUR distribucion dividendos'],
+ ['VFEA','Vanguard FTSE Emerging Markets UCITS ETF USD Acc','IE00BK5BR733','ETF','Vanguard emergentes emerging markets VFEG acumulacion'],
+ ['VFEM','Vanguard FTSE Emerging Markets UCITS ETF USD Dist','IE00B3VVMM84','ETF','Vanguard emergentes emerging markets distribucion dividendos'],
+ ['VGVF','Vanguard FTSE Developed World UCITS ETF USD Acc','IE00BK5BQV03','ETF','Vanguard mundo desarrollado developed world VHVE acumulacion'],
+ ['VGVE','Vanguard FTSE Developed World UCITS ETF USD Dist','IE00BKX55T58','ETF','Vanguard mundo desarrollado developed world VEVE distribucion dividendos'],
+ ['VJPA','Vanguard FTSE Japan UCITS ETF USD Acc','IE00BFMXYX26','ETF','Vanguard Japon Japan acumulacion'],
+ ['VJPN','Vanguard FTSE Japan UCITS ETF USD Dist','IE00B95PGT31','ETF','Vanguard Japon Japan VDJP distribucion dividendos'],
+ ['VAGF','Vanguard Global Aggregate Bond UCITS ETF EUR Hedged Acc','IE00BG47KH54','ETF','Vanguard bonos globales agregados renta fija cubierto euro acumulacion'],
+ ['VAGE','Vanguard Global Aggregate Bond UCITS ETF EUR Hedged Dist','IE00BG47KB92','ETF','Vanguard bonos globales agregados renta fija cubierto euro distribucion'],
+ ['VGEA','Vanguard EUR Eurozone Government Bond UCITS ETF Acc','IE00BH04GL39','ETF','Vanguard bonos gubernamentales zona euro deuda publica renta fija VETA acumulacion'],
+ ['VGEB','Vanguard EUR Eurozone Government Bond UCITS ETF Dist','IE00BZ163H91','ETF','Vanguard bonos gubernamentales zona euro deuda publica renta fija VETY distribucion'],
+ ['VECA','Vanguard EUR Corporate Bond UCITS ETF Acc','IE00BGYWT403','ETF','Vanguard bonos corporativos euro renta fija acumulacion'],
+ ['VECP','Vanguard EUR Corporate Bond UCITS ETF Dist','IE00BZ163G84','ETF','Vanguard bonos corporativos euro renta fija distribucion'],
+ ['V20A','Vanguard LifeStrategy 20% Equity UCITS ETF EUR Acc','IE00BMVB5K07','ETF','Vanguard LifeStrategy 20 mixto cartera acumulacion'],
+ ['V20D','Vanguard LifeStrategy 20% Equity UCITS ETF EUR Dist','IE00BMVB5L14','ETF','Vanguard LifeStrategy 20 mixto cartera distribucion'],
+ ['V40A','Vanguard LifeStrategy 40% Equity UCITS ETF EUR Acc','IE00BMVB5M21','ETF','Vanguard LifeStrategy 40 mixto cartera acumulacion'],
+ ['V40D','Vanguard LifeStrategy 40% Equity UCITS ETF EUR Dist','IE00BMVB5N38','ETF','Vanguard LifeStrategy 40 mixto cartera distribucion'],
+ ['V60A','Vanguard LifeStrategy 60% Equity UCITS ETF EUR Acc','IE00BMVB5P51','ETF','Vanguard LifeStrategy 60 mixto cartera acumulacion'],
+ ['V60D','Vanguard LifeStrategy 60% Equity UCITS ETF EUR Dist','IE00BMVB5Q68','ETF','Vanguard LifeStrategy 60 mixto cartera distribucion'],
+ ['V80A','Vanguard LifeStrategy 80% Equity UCITS ETF EUR Acc','IE00BMVB5R75','ETF','Vanguard LifeStrategy 80 mixto cartera acumulacion'],
+ ['V80D','Vanguard LifeStrategy 80% Equity UCITS ETF EUR Dist','IE00BMVB5S82','ETF','Vanguard LifeStrategy 80 mixto cartera distribucion']
+]);
+add('AMS',[
+ ['VUSA','Vanguard S&P 500 UCITS ETF USD Dist','IE00B3XXRP09','ETF','Vanguard SP500 S&P 500 distribucion dividendos'],
+ ['VWCG','Vanguard FTSE Developed Europe UCITS ETF EUR Acc','IE00BK5BQX27','ETF','Vanguard Europa developed europe VEUA acumulacion'],
+ ['VEUR','Vanguard FTSE Developed Europe UCITS ETF EUR Dist','IE00B945VV12','ETF','Vanguard Europa developed europe VGEU distribucion dividendos'],
+ ['VFEM','Vanguard FTSE Emerging Markets UCITS ETF USD Dist','IE00B3VVMM84','ETF','Vanguard emergentes emerging markets distribucion dividendos'],
+ ['VJPN','Vanguard FTSE Japan UCITS ETF USD Dist','IE00B95PGT31','ETF','Vanguard Japon Japan VDJP distribucion dividendos']
+]);
+add('EPA',[
+ ['VEVE','Vanguard FTSE Developed World UCITS ETF USD Dist','IE00BKX55T58','ETF','Vanguard mundo desarrollado developed world VGVE distribucion dividendos'],
+ ['VETY','Vanguard EUR Eurozone Government Bond UCITS ETF Dist','IE00BZ163H91','ETF','Vanguard bonos gubernamentales zona euro deuda publica renta fija VGEB distribucion']
+]);
+add('BIT',[
+ ['VUAA','Vanguard S&P 500 UCITS ETF USD Acc','IE00BFMXXD54','ETF','Vanguard SP500 S&P 500 acumulacion'],
+ ['VJPA','Vanguard FTSE Japan UCITS ETF USD Acc','IE00BFMXYX26','ETF','Vanguard Japon Japan acumulacion'],
+ ['VAGF','Vanguard Global Aggregate Bond UCITS ETF EUR Hedged Acc','IE00BG47KH54','ETF','Vanguard bonos globales agregados renta fija cubierto euro acumulacion']
+]);
+/* Criptomonedas principales, revisadas 2026-12-25. Google Finance cotiza en
+   euros con CURRENCY:<ticker>EUR solo para las marcadas google:true (prueba
+   CoinTable 2026-10-15 sobre CURRENCY:<ticker>USD); el resto cotiza vía
+   EODHD como <ticker>-USD.CC y BURTSA convierte a euros. */
+markets.CRYPTO={suffix:'CC',name:'Criptomonedas',currency:'EUR'};
+for(const [code,name,google,aliases] of [
+ ['BTC','Bitcoin',1,'bitcoin cripto criptomoneda'],['ETH','Ethereum',1,'ethereum ether cripto criptomoneda'],
+ ['XRP','XRP',1,'xrp ripple cripto criptomoneda'],['BNB','BNB',1,'bnb binance coin cripto criptomoneda'],
+ ['SOL','Solana',1,'solana cripto criptomoneda'],['DOGE','Dogecoin',0,'dogecoin cripto criptomoneda'],
+ ['ADA','Cardano',1,'cardano cripto criptomoneda'],['TRX','TRON',0,'tron cripto criptomoneda'],
+ ['LINK','Chainlink',0,'chainlink cripto criptomoneda'],['DOT','Polkadot',1,'polkadot cripto criptomoneda'],
+ ['LTC','Litecoin',1,'litecoin cripto criptomoneda'],['BCH','Bitcoin Cash',1,'bitcoin cash cripto criptomoneda'],
+ ['AVAX','Avalanche',0,'avalanche cripto criptomoneda'],['SHIB','Shiba Inu',0,'shiba inu cripto criptomoneda'],
+ ['TON','Toncoin',0,'toncoin ton cripto criptomoneda'],['UNI','Uniswap',1,'uniswap cripto criptomoneda'],
+ ['NEAR','NEAR Protocol',0,'near protocol cripto criptomoneda'],['XLM','Stellar',1,'stellar lumens cripto criptomoneda']
+]){const x={name,code:code+'-USD',ticker:code+'-USD.CC',localTicker:code+'-USD.CC',exchange:'CC',marketName:'Criptomonedas',currency:google?'EUR':'USD',type:'Cripto',isin:'',marketId:'CRYPTO',googleSymbol:google?'CURRENCY:'+code+'EUR':'',eodhd:true,aliases:aliases+' '+code,source:'Catálogo',local:true,price:null,date:null};if(!arr.some(v=>keyFor(v)===keyFor(x)))arr.push(x);}
 const knownIsins={"ETR:SAP":"DE0007164600","ETR:SIE":"DE0007236101","ETR:ALV":"DE0008404005","ETR:BMW":"DE0005190003","ETR:MBG":"DE0007100000","EPA:MC":"FR0000121014","EPA:OR":"FR0000120321","EPA:SAN":"FR0000120578","EPA:BNP":"FR0000131104","EPA:TTE":"FR0000120271","BIT:ENI":"IT0003132476","BIT:ENEL":"IT0003128367","BIT:ISP":"IT0000072618","BIT:UCG":"IT0005239360","BIT:RACE":"NL0011585146","AMS:ASML":"NL0010273215","CPH:NOVO-B":"DK0062498333","SWX:NESN":"CH0038863350","EPA:AIR":"NL0000235190"};
 for(const x of arr)if(!x.isin&&knownIsins[x.googleSymbol])x.isin=knownIsins[x.googleSymbol];
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const bySymbol=s=>s?arr.find(x=>x.googleSymbol===s)||null:null;
 // Explicitly separate commodity exposure from shares or sector funds of producers.
-const typeOptions=()=>[{value:'',label:'Todos los activos'},{value:'Acción',label:'Acciones'},{value:'ETF',label:'ETF'},{value:'ETC',label:'ETC'},{value:'ETN',label:'ETN'},{value:'commodity',label:'Materias primas'}];
+const typeOptions=()=>[{value:'',label:'Todos los activos'},{value:'Acción',label:'Acciones'},{value:'ETF',label:'ETF'},{value:'ETC',label:'ETC'},{value:'ETN',label:'ETN'},{value:'commodity',label:'Materias primas'},{value:'Cripto',label:'Criptomonedas'}];
 function isCommodity(x){
  if(!['ETF','ETC','ETN'].includes(x.type))return false;
  const known=arr.find(v=>keyFor(v)===keyFor(x)||(x.isin&&v.isin===x.isin));

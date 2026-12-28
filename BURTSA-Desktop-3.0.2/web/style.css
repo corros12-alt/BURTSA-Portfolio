@@ -141,3 +141,5 @@
 .edit-buy-btn{color:var(--text);border-color:#638d9a}.edit-buy-btn:hover{border-color:var(--accent);color:var(--accent)}
 
 .pair-qr{display:flex;justify-content:center;margin:16px 0}.pair-qr svg{background:#fff;padding:8px;border-radius:12px;max-width:100%;height:auto}
+
+.wiz-progress{display:flex;gap:6px;margin:10px 0 14px}.wiz-progress span{flex:1;height:5px;border-radius:3px;background:var(--border,#344252)}.wiz-progress span.on{background:var(--accent,#2e9e6b)}

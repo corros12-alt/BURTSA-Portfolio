@@ -167,13 +167,17 @@ async function eodRelay(path,b){
  return payload;
 }
 async function convert(q,fetchedAt,cache=new Map()){
- if(!q||typeof q.price!=='number'||!Number.isFinite(q.price)||q.price<0||!q.currency)throw Error('La hoja no devuelve un precio y una divisa válidos.');
- const day=q.tradeTime?q.tradeTime.slice(0,10):fetchedAt.slice(0,10),base={date:day,source:'Google Finance',fetchedAt,marketPrice:q.price,currency:q.currency,tradeTime:q.tradeTime,delay:q.delay};
+ // Los pares CURRENCY:<cripto>EUR pueden no devolver el atributo currency
+ // (solo el precio está documentado): la divisa va en el propio símbolo.
+ const pairCurrency=typeof q?.symbol==='string'?(q.symbol.match(/^CURRENCY:[A-Z0-9]{2,10}(EUR|USD|GBP|CHF|JPY)$/)||[])[1]||'':'';
+ const currency=q?.currency||pairCurrency;
+ if(!q||typeof q.price!=='number'||!Number.isFinite(q.price)||q.price<0||!currency)throw Error('La hoja no devuelve un precio y una divisa válidos.');
+ const day=q.tradeTime?q.tradeTime.slice(0,10):fetchedAt.slice(0,10),base={date:day,source:'Google Finance',fetchedAt,marketPrice:q.price,currency,tradeTime:q.tradeTime,delay:q.delay};
  let rate=1,fxDate=day;
- if(q.currency!=='EUR'){
+ if(currency!=='EUR'){
   const native=root.Burtsa.validateNativeQuote({...base,price:null});
-  const k=q.currency+'|'+day;
-  try{if(!cache.has(k))cache.set(k,post('/api/market/fx',{currency:q.currency,date:day}));const fx=await cache.get(k);rate=fx.rate;fxDate=fx.date;if(!Number.isFinite(rate)||rate<=0||!root.Burtsa.validDate(fxDate)||fxDate>day)throw Error('Cambio no válido.');const converted=root.Burtsa.validateQuote({...base,price:q.price*rate,fxRate:rate,fxDate,fxSource:fx.source});if(!converted.source)throw Error('Conversión no válida.');return converted;}catch{return native;}
+  const k=currency+'|'+day;
+  try{if(!cache.has(k))cache.set(k,post('/api/market/fx',{currency,date:day}));const fx=await cache.get(k);rate=fx.rate;fxDate=fx.date;if(!Number.isFinite(rate)||rate<=0||!root.Burtsa.validDate(fxDate)||fxDate>day)throw Error('Cambio no válido.');const converted=root.Burtsa.validateQuote({...base,price:q.price*rate,fxRate:rate,fxDate,fxSource:fx.source});if(!converted.source)throw Error('Conversión no válida.');return converted;}catch{return native;}
  }
  return root.Burtsa.validateQuote({...base,price:q.price,fxRate:rate,fxDate});
 }
