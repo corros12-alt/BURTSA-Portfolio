@@ -1,6 +1,10 @@
-# BURTSA Portfolio 3.0.9 · Escritorio
+# BURTSA Portfolio 3.1.1 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
+
+## Novedades 3.1.1: ETF, criptomonedas y asistente de conexión con Google
+
+Catálogo ampliado con ETF principales de Lyxor (hoy Amundi), iShares y Vanguard UCITS verificados por ISIN, incluidos los del Euro Stoxx 50, y 18 criptomonedas como nuevo tipo de activo «Cripto» con cantidades fraccionarias y cotización en euros (Google Finance o EODHD según la moneda). Nuevo asistente de conexión con Google en Configuración: guía paso a paso para crear los Apps Script de cotizaciones y de copias, genera la clave en el dispositivo, copia el código con un botón y verifica la URL antes de guardar la conexión cifrada; si ya tienes un script creado, permite reconectarlo con tu clave actual sin pegar código ni redesplegar.
 
 ## Novedades 3.0.9: coherencia del precio en divisa extranjera
 
