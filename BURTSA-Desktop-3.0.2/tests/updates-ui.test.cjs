@@ -9,7 +9,7 @@ class Element{
  close(){this.open=false;}
 }
 const ids={};for(const id of ['updateBanner','updateBannerText','updateInstalled','updateBeta','updateCheck','updateStatus','updateMessage','updateDetails','updateOpen','updateBannerOpen','updateClose','updateLater','updateDialog'])ids[id]=new Element('div');
-const release={tag:'v3.1.0-desktop.1',number:'3.1.0',prerelease:true,notes:'<script>test</script>',url:U.BASE+'/tag/v3.1.0-desktop.1',installer:{name:'installer.exe',url:U.BASE+'/download/v3.1.0-desktop.1/BURTSA-Setup-3.1.0-Windows-x64.exe',digest:null}};
+const release={tag:'v3.1.1-desktop.1',number:'3.1.1',prerelease:true,notes:'<script>test</script>',url:U.BASE+'/tag/v3.1.1-desktop.1',installer:{name:'installer.exe',url:U.BASE+'/download/v3.1.1-desktop.1/BURTSA-Setup-3.1.1-Windows-x64.exe',digest:null}};
 let pendingTimer,backupFails=true,prepared=0;
 const map=new Map();
 const window={BurtsaUpdates:{...U,check:async(_,beta)=>beta?release:null},fetch:()=>{}};
@@ -19,7 +19,7 @@ vm.runInNewContext(fs.readFileSync('web/updates-ui.js','utf8'),{window,document:
  assert.equal(ids.updateBanner.hidden,true);
  await pendingTimer();assert.equal(ids.updateBanner.hidden,false);
  ids.updateBannerOpen.onclick();assert.equal(ids.updateDialog.open,true);
- assert.match(ids.updateStatus.textContent,/3\.1\.0/);
+ assert.match(ids.updateStatus.textContent,/3\.1\.1/);
  assert.equal(ids.updateDetails.children[1].textContent,release.notes);
  const actions=ids.updateDetails.children.find(x=>x.className==='update-actions');
  const a=actions.children[0];assert.equal(a.href,release.installer.url);

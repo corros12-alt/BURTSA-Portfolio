@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 const require=createRequire(import.meta.url), M=require('../web/model.js');globalThis.Burtsa=M;
 const Market=globalThis.Market=require('../web/market.js'),C=globalThis.Catalog=require('../web/catalog.js'),G=require('../web/google.js'),F=require('../web/fiscal.js'),I=require('../web/import.js');
 const all=C.search('','','commodity');
-assert.equal(all.length,27);
+assert.equal(all.length,29); // + Amundi Physical Gold ETC en Xetra y París
 assert.ok(all.every(x=>x.type!=='Acción'&&x.price===null));
 for (const [q,symbol,isin] of [['oro','ETR:PPFB','IE00B4ND3602'],['plata','BIT:PHAG','JE00B1VS3333'],['petróleo','ETR:OD7F','GB00B15KXV33'],['gas natural','ETR:OD7L','JE00BN7KB334'],['café','ETR:OD7B','JE00BN7KB557'],['cacao','BIT:COCO','JE00B2QXZK10'],['trigo','EPA:WEATP','JE00BN7KB664'],['cobre','ETR:OD7C','GB00B15KXQ89'],['maíz','ETR:OD7D','JE00BN7KB441']]) {
  const x=C.search(q,'','commodity').find(x=>x.googleSymbol===symbol);
