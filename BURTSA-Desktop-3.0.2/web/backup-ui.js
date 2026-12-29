@@ -81,6 +81,12 @@ function renderDriveGate(){
  el.className='drive-gate '+(ready?'drive-gate-ready':drivePhase==='checking'||drivePhase==='protecting'?'drive-gate-checking':'drive-gate-locked');
  for(const b of $$('[data-action],#newBuy')){const blocked=real&&!ready&&(personalMutations.has(b.dataset.action)||b.id==='newBuy');b.classList.toggle('drive-locked-action',blocked);if(blocked)b.setAttribute('aria-disabled','true');else if(b.dataset.driveBlocked==='1')b.removeAttribute('aria-disabled');b.dataset.driveBlocked=blocked?'1':'0';}
  if(!title){el.hidden=true;el.innerHTML='';return;}
+ // Kepa: the informational Drive band («Google Drive conectado…») lives on
+ // Panel principal only. A conflict or a read-only lock is not informational:
+ // it stays visible in every view until resolved.
+ const urgent=(ready&&!!backupConflictInfo)||(real&&!ready);
+ const onDashboard=typeof view==='undefined'||view==='dashboard';
+ if(!onDashboard&&!urgent){el.hidden=true;el.innerHTML='';return;}
  el.hidden=false;
  el.innerHTML=`<div class="drive-gate-copy"><span class="drive-indicator" aria-hidden="true"></span><div><strong>${esc(title)}</strong><p>${esc(detail)}</p></div></div><div class="drive-gate-actions">${actions}</div>`;
 }

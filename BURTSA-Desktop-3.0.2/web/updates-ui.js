@@ -1,11 +1,19 @@
-/* Separate update notice: no network requests contain portfolio data or private keys. */
+/* Separate update notice: no network requests contain portfolio data or private keys.
+   Desktop downloads the Windows installer/portable; Android downloads the APK
+   through the native bridge and opens the system installer from inside the
+   app, so the user never has to browse GitHub to update. Android always asks
+   the user to confirm the installation: that confirmation is the system's. */
 (function(){
 'use strict';
 const U=window.BurtsaUpdates, $=id=>document.getElementById(id);
-const HOUR=3600000, PREF='burtsa.desktop.updates.beta', SNOOZE='burtsa.desktop.updates.snooze';
+const N=window.BurtsaNative||null;
+const ANDROID=!!(N&&N.platform==='android'&&typeof N.installUpdate==='function');
+const PLATFORM=ANDROID?'android':'desktop';
+const CURRENT=ANDROID?(typeof N.versionName==='function'&&N.versionName()?'v'+N.versionName():U.CURRENT_ANDROID):U.CURRENT;
+const HOUR=3600000, PREF='burtsa.'+PLATFORM+'.updates.beta', SNOOZE='burtsa.'+PLATFORM+'.updates.snooze';
 const get=k=>{try{return localStorage.getItem(k);}catch{return null;}};
 const set=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
-let includeBeta=get(PREF)!=='false', busy=false, latest=null, attempted=false, error='', message='', prepare=null, lastAttempt=0;
+let includeBeta=get(PREF)!=='false', busy=false, latest=null, attempted=false, error='', message='', prepare=null, lastAttempt=0, installing=false, needsPermission=false;
 function snoozed(){try{const x=JSON.parse(get(SNOOZE)||'null');return x?.tag===latest?.tag&&x.until>Date.now();}catch{return false;}}
 function node(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
 function link(text,url){const a=node('a',text,'button ghost');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
@@ -21,24 +29,59 @@ function download(text,asset){
  a.addEventListener('contextmenu',e=>e.preventDefault());a.addEventListener('auxclick',e=>e.preventDefault());a.draggable=false;
  return a;
 }
+async function installAndroid(){
+ if(installing||!latest?.apk)return;
+ try{U.prepareDownload(prepare);}
+ catch(err){message='';error=err.message||'No se pudo crear una copia previa.';render();return;}
+ installing=true;needsPermission=false;error='';message='Copia local verificada. Descargando la actualización dentro de BURTSA…';render();
+ try{
+  const result=await N.installUpdate(latest.apk.url,latest.apk.name,latest.apk.digest||'');
+  if(result==='needs-permission'){
+   needsPermission=true;
+   message='Actualización descargada y verificada. Android necesita que permitas a BURTSA instalar aplicaciones: pulsa «Permitir instalar desde BURTSA», activa «Permitir desde esta fuente» y vuelve aquí para pulsar «Instalar actualización».';
+  }else{
+   message='Actualización descargada y verificada. Android te pedirá confirmar la instalación; tus datos se conservan al instalar encima.';
+  }
+ }catch(err){message='';error=err?.message||'No se pudo descargar la actualización. Comprueba Internet e inténtalo de nuevo.';}
+ finally{installing=false;render();}
+}
+function androidActions(){
+ const actions=node('div','','update-actions');
+ const install=node('button',installing?'Descargando…':needsPermission?'Instalar actualización':'Descargar e instalar actualización','button primary');
+ install.type='button';install.disabled=installing;
+ install.addEventListener('click',installAndroid);
+ actions.append(install);
+ if(needsPermission&&typeof N.openInstallSettings==='function'){
+  const settings=node('button','Permitir instalar desde BURTSA','button ghost');
+  settings.type='button';
+  settings.addEventListener('click',()=>{try{N.openInstallSettings();}catch{}});
+  actions.append(settings);
+ }
+ return actions;
+}
 function render(){
  const b=$('updateBanner');b.hidden=!latest||snoozed();$('updateBannerText').textContent=latest?'BURTSA '+latest.number+(latest.prerelease?' (beta)':'')+' disponible.':'';
- $('updateInstalled').textContent=U.CURRENT.slice(1);
- $('updateBeta').checked=includeBeta;$('updateBeta').disabled=busy;
- $('updateCheck').disabled=busy;$('updateCheck').textContent=busy?'Buscando…':'Buscar actualizaciones';
- $('updateStatus').textContent=busy?'Consultando las Releases públicas de GitHub…':latest?'Nueva versión: '+latest.tag.slice(1)+(latest.prerelease?' · Beta':'')+(latest.published?' · '+new Date(latest.published).toLocaleDateString('es-ES'):''):error?'No se ha podido comprobar si hay una actualización.':attempted?'No se encontraron versiones de escritorio más recientes en las últimas 30 Releases.':'Comprobación automática al iniciar y cada hora mientras BURTSA esté abierto.';
+ $('updateInstalled').textContent=CURRENT.slice(1);
+ $('updateBeta').checked=includeBeta;$('updateBeta').disabled=busy||installing;
+ $('updateCheck').disabled=busy||installing;$('updateCheck').textContent=busy?'Buscando…':'Buscar actualizaciones';
+ $('updateStatus').textContent=busy?'Consultando las Releases públicas de GitHub…':latest?'Nueva versión: '+latest.tag.slice(1)+(latest.prerelease?' · Beta':'')+(latest.published?' · '+new Date(latest.published).toLocaleDateString('es-ES'):''):error?'No se ha podido comprobar si hay una actualización.':attempted?(ANDROID?'No se encontraron versiones de Android más recientes en las últimas 30 Releases.':'No se encontraron versiones de escritorio más recientes en las últimas 30 Releases.'):'Comprobación automática al iniciar y cada hora mientras BURTSA esté abierto.';
  $('updateMessage').textContent=error||message;$('updateMessage').className=error?'notice warning':message?'notice':'';
  const details=$('updateDetails');details.replaceChildren();
  if(!latest)return;
  if(latest.notes){details.append(node('h3','Novedades'));const notes=node('div',latest.notes,'update-notes');details.append(notes);}
- const actions=node('div','','update-actions');for(const [label,a] of [['Descargar instalador',latest.installer],['Descargar portable',latest.portable]])if(a)actions.append(download(label,a));
- details.append(node('p','Antes de descargar se guardará y comprobará una copia local de la cartera. El programa no instalará ejecutables automáticamente.','muted'),actions);
- for(const a of [latest.installer,latest.portable])if(a?.digest)details.append(node('p',a.name+' · SHA-256: '+a.digest,'update-digest muted'));
+ if(ANDROID){
+  details.append(node('p','Antes de descargar se guardará y comprobará una copia local de la cartera. La APK se descarga dentro de BURTSA y Android te pedirá confirmar la instalación; tus datos se conservan.','muted'),androidActions());
+  if(latest.apk?.digest)details.append(node('p',latest.apk.name+' · SHA-256: '+latest.apk.digest,'update-digest muted'));
+ }else{
+  const actions=node('div','','update-actions');for(const [label,a] of [['Descargar instalador',latest.installer],['Descargar portable',latest.portable]])if(a)actions.append(download(label,a));
+  details.append(node('p','Antes de descargar se guardará y comprobará una copia local de la cartera. El programa no instalará ejecutables automáticamente.','muted'),actions);
+  for(const a of [latest.installer,latest.portable])if(a?.digest)details.append(node('p',a.name+' · SHA-256: '+a.digest,'update-digest muted'));
+ }
  const references=node('div','','update-actions');references.append(link('Ver Release en GitHub',latest.url));if(latest.sums)references.append(link('Descargar SHA-256',latest.sums.url));details.append(references);
- details.append(node('p','Los ejecutables beta no están firmados. Verifica el origen y la huella SHA-256 antes de ejecutarlos.','muted'));
+ details.append(node('p',ANDROID?'La APK no está publicada en Google Play: Android puede avisar de que procede de fuera de la tienda. Verifica el origen y la huella SHA-256 antes de instalarla.':'Los ejecutables beta no están firmados. Verifica el origen y la huella SHA-256 antes de ejecutarlos.','muted'));
 }
-async function check(){if(busy)return;busy=true;lastAttempt=Date.now();error='';message='';render();const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
- try{latest=await U.check(window.fetch.bind(window),includeBeta,controller.signal);attempted=true;}
+async function check(){if(busy)return;busy=true;lastAttempt=Date.now();error='';message='';needsPermission=false;render();const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+ try{latest=await U.check(window.fetch.bind(window),includeBeta,controller.signal,PLATFORM,CURRENT);attempted=true;}
  catch(e){error=e.name==='AbortError'?'La consulta a GitHub ha superado el tiempo de espera.':e.message||'No se pudo consultar GitHub.';}
  finally{clearTimeout(timeout);busy=false;render();}
 }

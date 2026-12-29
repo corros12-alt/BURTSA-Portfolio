@@ -76,5 +76,62 @@ function years(M,r){
  for(const s of r.splits)add(s.date,'buys',0);
  return [...map.values()].sort((a,b)=>a.year.localeCompare(b.year)).map(y=>({...y,result:M.cents(y.realized+y.dividend)}));
 }
-const api={report,summary,years,nativeComparison,returnSignal};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BurtsaReturns=api;
+// Closed-position history, segmented into holding cycles per ticker: a cycle
+// starts when titles go from zero to positive and closes when a sale brings
+// them back to zero. Selling out and later rebuying therefore yields a closed
+// historical cycle here while the new open cycle stays in Mi cartera, so its
+// latent result is never duplicated. Partial sales inside a still-open cycle
+// are not closed positions and stay in Rentabilidad/Operaciones. Amounts come
+// from the same FIFO ledger as report(): realized gains already include
+// purchase and sale commissions. A dividend belongs to the cycle that was
+// open when it was paid, or to the last closed cycle if it arrives after the
+// closing sale but before any rebuy (payment usually follows the ex-date).
+function closedPositions(M,d){
+ const ledger=M.fifo(d),rows=[];
+ const tickers=[...new Set(d.purchases.map(p=>p.ticker))];
+ for(const ticker of tickers){
+  const purchases=d.purchases.filter(p=>p.ticker===ticker);
+  const sales=ledger.sales.filter(s=>s.ticker===ticker);
+  const splits=(d.splits||[]).filter(s=>s.ticker===ticker);
+  const dividends=(d.dividends||[]).filter(x=>x.ticker===ticker).sort((a,b)=>a.date.localeCompare(b.date));
+  // Same-day order mirrors the ledger: splits first (same-day purchases are
+  // already in new shares), then purchases, then sales (fractional cash
+  // settlements before ordinary sales, as in fifo()).
+  const events=[
+   ...splits.map(s=>({date:s.date,kind:0,split:s})),
+   ...purchases.map(p=>({date:p.date,kind:1,purchase:p})),
+   ...sales.map(s=>({date:s.date,kind:s.splitCash?2:3,sale:s}))
+  ].sort((a,b)=>a.date.localeCompare(b.date)||a.kind-b.kind);
+  const cycles=[];let cycle=null,qty=0;
+  for(const e of events){
+   if(e.kind===0){if(cycle)qty*=M.splitRatio(e.split);continue;}
+   if(e.kind===1){
+    if(!cycle){cycle={ticker,name:e.purchase.name,isin:e.purchase.isin||'',type:e.purchase.type||'Acción',firstBuy:e.purchase.date,lastSale:null,purchases:[],sales:[],dividends:[]};cycles.push(cycle);}
+    if(!cycle.isin&&e.purchase.isin)cycle.isin=e.purchase.isin;
+    cycle.purchases.push(e.purchase);qty+=e.purchase.qty;continue;
+   }
+   if(!cycle)continue; // cannot happen in a valid ledger; never invent a cycle
+   cycle.sales.push(e.sale);qty-=e.sale.qty;
+   if(qty<=1e-9){cycle.lastSale=e.sale.date;cycle=null;qty=0;}
+  }
+  for(const div of dividends){
+   const owner=cycles.find((c,i)=>div.date>=c.firstBuy&&(i+1>=cycles.length||div.date<cycles[i+1].firstBuy));
+   if(owner)owner.dividends.push(div);
+  }
+  cycles.forEach((c,i)=>{
+   if(!c.lastSale||!c.sales.length)return; // still open: belongs to Mi cartera
+   const invested=M.cents(sum(c.purchases,M.cost)),netSales=M.cents(sum(c.sales,s=>s.net));
+   const realized=M.cents(sum(c.sales,s=>s.gain)),dividend=M.cents(sum(c.dividends,M.dividendNet));
+   const total=M.cents(realized+dividend);
+   rows.push({ticker:c.ticker,name:c.name,isin:c.isin,type:c.type,firstBuy:c.firstBuy,lastSale:c.lastSale,closeYear:c.lastSale.slice(0,4),
+    purchaseCount:c.purchases.length,saleCount:c.sales.length,dividendCount:c.dividends.length,
+    invested,netSales,realized,dividend,total,pct:invested>0?100*total/invested:null,
+    fees:M.cents(sum(c.purchases,x=>x.fee)+sum(c.sales,x=>x.fee)+sum(c.dividends,x=>x.fee)),
+    reopened:i<cycles.length-1,currentlyOpen:i<cycles.length-1&&!cycles[cycles.length-1].lastSale});
+  });
+ }
+ rows.sort((a,b)=>b.lastSale.localeCompare(a.lastSale)||a.name.localeCompare(b.name,'es')||a.ticker.localeCompare(b.ticker));
+ return rows;
+}
+const api={report,summary,years,nativeComparison,returnSignal,closedPositions};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BurtsaReturns=api;
 })(globalThis);

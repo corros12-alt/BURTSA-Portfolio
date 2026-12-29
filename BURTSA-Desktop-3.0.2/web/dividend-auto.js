@@ -39,7 +39,7 @@ async function syncDividends(automatic=false){
  // Prefer assets least recently attempted so portfolios larger than the daily quota make progress.
  linked.sort((a,b)=>String(s.attempts[a.asset.ticker+'|'+a.symbol]||'').localeCompare(String(s.attempts[b.asset.ticker+'|'+b.symbol]||''))||a.asset.ticker.localeCompare(b.asset.ticker));
  const available=Math.max(0,Market.readSettings().budget-Market.usage().count);
- if(!linked.length||!available){if(!automatic)setDivMessage(!targets.length?'Registra primero tus compras.':!available?'Límite diario de consultas alcanzado.':unlinked?'No hay símbolos bursátiles identificados. Vincula el valor en Buscar valores.':'No hay valores por consultar.');return;}
+ if(!linked.length||!available){if(!automatic)setDivMessage(!targets.length?'Registra primero tus compras.':!available?'Límite diario de consultas alcanzado.':unlinked?'No hay símbolos bursátiles identificados. Vincula el valor desde Mi cartera (Ver → Vincular).':'No hay valores por consultar.');return;}
  const batch=linked.slice(0,available),received=[],errors=[];let queried=0,skipped=0,authFailed=false,fxMissing=0;
  divBusy=true;setDivMessage('Consultando dividendos…');if(view==='dividends')renderDividends();
  const still=()=>state.mode==='real'&&Market.getKey()===key&&epoch===divSyncEpoch&&storeOk&&driveWritable();

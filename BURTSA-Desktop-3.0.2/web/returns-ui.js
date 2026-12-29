@@ -1,6 +1,7 @@
 /* Read-only by-company performance. No changes to the saved portfolio. */
 let returnsRange='all',returnsFrom='',returnsTo='',returnsSearch='',returnsStatus='all',returnsSort='total',returnsSelected=null,returnsReport=null;
-function resetReturns(){returnsRange='all';returnsFrom=returnsTo=returnsSearch='';returnsStatus='all';returnsSort='total';returnsSelected=null;returnsReport=null;}
+let closedYear='all',closedSearch='',closedReport=null;
+function resetReturns(){returnsRange='all';returnsFrom=returnsTo=returnsSearch='';returnsStatus='all';returnsSort='total';returnsSelected=null;returnsReport=null;closedYear='all';closedSearch='';closedReport=null;}
 const returnClass=v=>v==null?'unknown':v>0?'positive':v<0?'negative':'neutral';
 const returnNum=v=>'<span class="strong '+returnClass(v)+'">'+signed(v)+'</span>';
 // Preserve the distinction between local unrealized performance and the
@@ -96,4 +97,44 @@ function returnsAction(a,id){
   csv('burtsa-'+state.mode+'-rentabilidad.csv',[['Desde','Hasta','Símbolo','Activo','ISIN','Estado al cierre','Compras EUR','Ventas netas EUR','Realizado EUR','Latente EUR (solo desde inicio)','Dividendos netos EUR',r.all?'Total EUR':'Realizado + dividendos EUR','Subtotal conocido EUR','Rentabilidad acumulada %','Comisiones ya incluidas EUR','Fecha cotización','Títulos restantes','Coste restante EUR','Divisa original','Precio medio en divisa','Cotización en divisa','Fecha cotización en divisa','Valor en divisa','Resultado latente en divisa','Rentabilidad latente en divisa %','Estado latente en divisa'],...returnsRows().map(x=>[r.all?'Desde inicio':r.from,r.to,x.ticker,x.name,x.isin,returnState(x),csvNum(x.invested),csvNum(x.netSales),csvNum(x.realized),csvNum(x.latent),csvNum(x.dividend),csvNum(x.total),csvNum(x.known),csvNum(x.pct),csvNum(x.fees),(x.position?.nativeQuote||x.position?.quote)?.date||'',csvNum(x.qty),csvNum(x.remainingCost),x.native?.currency??'',csvNum(x.native?.avg),csvNum(x.native?.price),x.native?.date??'',csvNum(x.native?.value),csvNum(x.native?.gain),csvNum(x.native?.pct),x.native?.status??''])]);return true;
  }
  return false;
+}
+
+// Posiciones cerradas: read-only history of fully sold holding cycles, with
+// the realized plusvalía/minusvalía of each. Filtered by closing year so a
+// past exercise never mixes with the current one. Open positions (including
+// a rebuy after selling out) stay in Mi cartera; nothing latent is shown here.
+function closedRows(){
+ const q=closedSearch.trim().toLocaleLowerCase('es');
+ return (closedReport||[]).filter(r=>(closedYear==='all'||r.closeYear===closedYear)&&(!q||[r.ticker,r.name,r.isin].join(' ').toLocaleLowerCase('es').includes(q)));
+}
+function renderClosed(){
+ closedReport=BurtsaReturns.closedPositions(M,data());
+ const years=[...new Set(closedReport.map(r=>r.closeYear))].sort().reverse();
+ if(closedYear!=='all'&&!years.includes(closedYear))closedYear='all';
+ $('#closed').innerHTML=pageHead('Posiciones cerradas','Histórico de valores vendidos del todo, con la plusvalía o minusvalía realizada de cada ciclo. No se mezcla con las posiciones abiertas de Mi cartera.')+
+ `<div class="panel panel-pad returns-filter"><div class="returns-filter-fields"><label>Ejercicio de cierre<select id="closedYear"><option value="all">Todos los ejercicios</option>${years.map(y=>'<option value="'+y+'">'+y+'</option>').join('')}</select></label><label>Buscar valor<input type="search" id="closedSearch" placeholder="Nombre o símbolo" value="${esc(closedSearch)}"></label></div><p class="market-help returns-scope">Cada ciclo cerrado se muestra por separado: si un valor se vendió del todo y luego se recompró, aquí queda el ciclo cerrado y la posición actual sigue en Mi cartera, sin duplicar el resultado latente. Las ventas parciales de una posición aún abierta no aparecen aquí; están en Rentabilidad y Operaciones.</p></div><div id="closedResults"></div>`;
+ $('#closedYear').value=closedYear;
+ $('#closedYear').onchange=e=>{closedYear=e.target.value;refreshClosed();};
+ $('#closedSearch').oninput=e=>{closedSearch=e.target.value;refreshClosed();};
+ refreshClosed();
+}
+function refreshClosed(){
+ const rows=closedRows(),all=closedReport||[];
+ const sum=k=>M.cents(rows.reduce((n,r)=>n+r[k],0));
+ const invested=sum('invested'),realized=sum('realized'),dividend=sum('dividend'),total=sum('total');
+ const scope=closedYear==='all'?'todos los ejercicios':'el ejercicio '+closedYear;
+ const metrics='<div class="metrics returns-metrics">'+
+  '<div class="metric"><div class="label">Posiciones cerradas</div><div class="value">'+rows.length+'</div><div class="sub">Ciclos vendidos del todo en '+esc(scope)+'</div></div>'+
+  returnMetric('Plusvalía / minusvalía realizada',realized,'Ventas netas menos coste FIFO, comisiones incluidas')+
+  returnMetric('Dividendos netos',dividend,'Solo cobros confirmados del ciclo')+
+  returnMetric('Resultado total',total,invested>0?percent(100*total/invested)+' sobre las compras del ciclo':'Realizado más dividendos')+'</div>';
+ let body;
+ if(!all.length){
+  body=`<div class="panel"><div class="empty-state"><div class="empty-glyph">✓</div><h3>Aún no hay posiciones cerradas</h3><p>Cuando vendas del todo un valor, aparecerá aquí con su plusvalía o minusvalía realizada, agrupada por el ejercicio en que se cerró. Mientras tanto, tus posiciones abiertas están en Mi cartera.</p></div></div>`;
+ }else if(!rows.length){
+  body=`<div class="panel"><div class="empty-state"><div class="empty-glyph">✓</div><h3>Sin posiciones cerradas que mostrar</h3><p>No hay ciclos cerrados en ${esc(scope)}${closedSearch.trim()?' que coincidan con la búsqueda':''}. Prueba con otro ejercicio.</p></div></div>`;
+ }else{
+  body=`<div class="panel table-panel"><div class="panel-head"><div><h2>Histórico de posiciones cerradas</h2><p>${rows.length} de ${all.length} ${all.length===1?'ciclo cerrado':'ciclos cerrados'} · ${closedYear==='all'?'Todos los ejercicios':'Cerradas en '+closedYear}</p></div></div><div class="table-scroll"><table class="returns-table closed-table"><thead><tr><th class="left">Activo</th><th>Primera compra</th><th>Cierre<br>(última venta)</th><th>Compras EUR</th><th>Ventas netas EUR</th><th>Dividendos<br>netos</th><th>Plusvalía /<br>minusvalía</th><th>Resultado<br>total</th><th>Rentab. sobre<br>compras</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="left">${assetCell(r)}${r.currentlyOpen?'<span class="position-cost">Recomprada: la posición actual sigue en Mi cartera</span>':r.reopened?'<span class="position-cost">Ciclo anterior de un valor recomprado después</span>':''}</td><td>${date(r.firstBuy)}<span class="position-cost">${r.purchaseCount} ${r.purchaseCount===1?'compra':'compras'}</span></td><td>${date(r.lastSale)}<span class="position-cost">${r.saleCount} ${r.saleCount===1?'venta':'ventas'}</span></td><td>${money(r.invested)}</td><td>${money(r.netSales)}</td><td>${returnNum(r.dividend)}</td><td>${returnNum(r.realized)}</td><td>${returnNum(r.total)}</td><td><span class="${returnClass(r.pct)}">${percent(r.pct)}</span></td></tr>`).join('')}</tbody></table></div><div class="table-footer"><span>Rentabilidad sobre compras: resultado total (realizado más dividendos netos) dividido entre lo comprado en el ciclo, no anualizada y antes de impuestos. El ejercicio de cierre es el de la última venta; para la declaración, el detalle fiscal sigue en Informes.</span></div></div>`;
+ }
+ $('#closedResults').innerHTML=metrics+body;
 }

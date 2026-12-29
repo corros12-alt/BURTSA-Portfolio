@@ -50,7 +50,7 @@ function shouldCapture(last,r,force=false){return !!r&&(force||!last||last.day!=
 // on this device, never goes to Drive and contains no credentials: the body
 // is the same portfolio snapshot format as the Drive copy. Normal operations
 // never create history snapshots.
-const HISTORY_REASONS={daily:'Instantánea diaria','before-restore':'Antes de restaurar una copia','before-import':'Antes de importar una copia','before-delete-purchase':'Antes de eliminar una compra','before-conflict-overwrite':'Copia de Drive antes de sobrescribirla','before-pairing-import':'Antes de importar por emparejamiento QR','before-reset':'Antes de vaciar la cartera'};
+const HISTORY_REASONS={daily:'Instantánea diaria','before-restore':'Antes de restaurar una copia','before-import':'Antes de importar una copia','before-delete-purchase':'Antes de eliminar una compra','before-delete-position':'Antes de borrar una posición','before-conflict-overwrite':'Copia de Drive antes de sobrescribirla','before-pairing-import':'Antes de importar por emparejamiento QR','before-reset':'Antes de vaciar la cartera'};
 async function historyRecord(p,reason){
  if(!p||!HISTORY_REASONS[reason])return null;
  const bytes=new TextEncoder().encode(p.body).length,bodyDigest=await digest(p.body);
