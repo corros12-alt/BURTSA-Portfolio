@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## 3.1.2
+
+- Actualizador propio en Android: comprueba solo las versiones `-android.` de GitHub, descarga la APK desde dentro de la app verificando su huella SHA-256 y abre el instalador del sistema, que siempre pide confirmación (permiso `REQUEST_INSTALL_PACKAGES` y proveedor propio para servir la APK descargada). La 3.1.1 instalada seguirá abriendo GitHub; desde la 3.1.2 las actualizaciones serán dentro de la app. El actualizador de escritorio también reconoce el portable en 7z.
+- Botón Borrar en cada posición de Mi cartera: elimina la posición entera (compras, ventas, dividendos, splits, alertas y cotización de ese valor) con confirmación que cuenta lo que se borra e instantánea previa en el historial local; si la instantánea no se puede guardar, no se borra nada.
+- Nueva sección Posiciones cerradas en el menú lateral: cada ciclo vendido del todo con compras, ventas netas, dividendos, plusvalía/minusvalía realizada y rentabilidad, con filtro por ejercicio de cierre. Si un valor se recompró, el ciclo cerrado queda en el histórico y la posición abierta sigue en Mi cartera.
+- Las bandas de Cartera personal y Google Drive conectado solo aparecen en Panel principal; el aviso de conflicto y el bloqueo de solo lectura siguen visibles en cualquier pestaña. El desplegable de lotes ya no lleva el encabezado «Lotes abiertos de…».
+- Retiradas las pestañas Buscar valores y Cotizaciones: el buscador sigue en Nueva compra y Seguimiento, la cotización se ve en Mi cartera y vincular o actualizar un valor queda en el detalle Ver de Mi cartera.
+- Edición de Android 3.1.2 con la misma interfaz.
+- 46 suites de pruebas automatizadas superadas.
+
 ## 3.1.1
 
 - Catálogo ampliado: 21 ETF/ETC de Lyxor (hoy Amundi) e iShares y 24 ETF Vanguard UCITS verificados por ISIN, incluidos los del Euro Stoxx 50, con cotizaciones en euros.
