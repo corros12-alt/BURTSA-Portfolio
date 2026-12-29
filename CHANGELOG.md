@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 3.1.3
+
+- Actualizador automático en escritorio: el botón «Descargar e instalar actualización» descarga el instalador oficial de la release dentro de la app, verifica su huella SHA-256 contra el digest de GitHub si existe (si no coincide, descarta la descarga) y lo abre automáticamente, sin buscar el archivo descargado ni hacer doble clic. Windows puede pedir confirmación (SmartScreen/UAC) y cerrar BURTSA si el instalador lo pide. Antes se guarda y comprueba una copia local de la cartera, como hasta ahora. La descarga del portable sigue siendo manual.
+- Edición de Android 3.1.3 con la misma interfaz; su actualizador propio no cambia.
+- 47 suites de pruebas automatizadas superadas.
+
 ## 3.1.2
 
 - Actualizador propio en Android: comprueba solo las versiones `-android.` de GitHub, descarga la APK desde dentro de la app verificando su huella SHA-256 y abre el instalador del sistema, que siempre pide confirmación (permiso `REQUEST_INSTALL_PACKAGES` y proveedor propio para servir la APK descargada). La 3.1.1 instalada seguirá abriendo GitHub; desde la 3.1.2 las actualizaciones serán dentro de la app. El actualizador de escritorio también reconoce el portable en 7z.
