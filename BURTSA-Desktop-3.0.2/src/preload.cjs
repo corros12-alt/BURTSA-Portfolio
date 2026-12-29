@@ -2,6 +2,8 @@
 const {contextBridge,ipcRenderer}=require('electron');
 function unwrap(r){if(!r?.ok)throw Error(r?.error||'Operación local no disponible.');return r.value;}
 contextBridge.exposeInMainWorld('BurtsaNative',{
+ platform:'desktop',
+ installUpdate:async(url,name,digest)=>unwrap(await ipcRenderer.invoke('burtsa:install-update',url,name,digest||'')),
  load:()=>unwrap(ipcRenderer.sendSync('burtsa:load')),
  save:raw=>unwrap(ipcRenderer.sendSync('burtsa:save',raw)),
  backupForUpdate:()=>unwrap(ipcRenderer.sendSync('burtsa:backup')),

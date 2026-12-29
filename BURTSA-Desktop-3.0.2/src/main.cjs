@@ -1,8 +1,8 @@
 'use strict';
 const {app,BrowserWindow,dialog,ipcMain,Notification,protocol,safeStorage,shell}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),net=require('node:net');
-const {makeStorage}=require('./storage.cjs'),{relay}=require('./relay.cjs');
-const VERSION='3.1.2',BASE='burtsa://app/',WEB=path.join(__dirname,'..','web');
+const {makeStorage}=require('./storage.cjs'),{relay}=require('./relay.cjs'),{installUpdate}=require('./update-installer.cjs');
+const VERSION='3.1.3',BASE='burtsa://app/',WEB=path.join(__dirname,'..','web');
 const dir=process.platform==='win32'?path.join(process.env.LOCALAPPDATA||app.getPath('appData'),'BURTSA Portfolio'):path.join(app.getPath('userData'),'BURTSA Portfolio');
 fs.mkdirSync(dir,{recursive:true});
 app.setPath('userData',path.join(dir,'ElectronProfile'));
@@ -33,8 +33,10 @@ function asset(req){
 }
 function external(url){
  try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||u.port)return;
-  if(u.hostname==='github.com'&&/^\/corros12-alt\/BURTSA-Portfolio\/releases\/download\/v[\d.]+(?:-desktop\.\d+)?\/(?:BURTSA-(?:Setup|Portable)-[\d.]+-Windows-x64\.(?:exe|zip)|SHA256SUMS-BURTSA-[\d.]+\.txt)$/.test(u.pathname)){
-   // Download from the official release in our own window; no executable auto-run.
+  if(u.hostname==='github.com'&&/^\/corros12-alt\/BURTSA-Portfolio\/releases\/download\/v[\d.]+(?:-desktop\.\d+)?\/(?:BURTSA-(?:Setup|Portable)-[\d.]+-Windows-x64\.(?:exe|zip|7z)|SHA256SUMS-BURTSA-[\d.]+\.txt)$/.test(u.pathname)){
+   // Download from the official release in our own window. The in-app
+   // updater (update-installer.cjs) is the only path that opens an
+   // installer, and only the exact verified official one.
    win.webContents.downloadURL(u.href);return;
   }
   const allowed=['sheets.google.com','script.google.com','drive.google.com','eodhd.com','noticias.juridicas.com'];
@@ -67,6 +69,9 @@ async function start(){
   n.show();return true;
  });
  asyncHandler('open-data',async()=>{const error=await shell.openPath(dir);if(error)throw Error('No se pudo abrir la carpeta local.');});
+ // Self-update: download the exact official installer, verify its SHA-256
+ // against GitHub's digest and open it. Revalidated in update-installer.cjs.
+ asyncHandler('install-update',(url,name,digest)=>installUpdate({url,name,digest},{dir,openPath:p=>shell.openPath(p)}));
  asyncHandler('quit',()=>{setTimeout(()=>app.quit(),100);});
  asyncHandler('relay',relay);
  win=new BrowserWindow({title:'BURTSA Portfolio '+VERSION,width:1450,height:950,minWidth:880,minHeight:620,backgroundColor:'#101722',show:false,autoHideMenuBar:true,icon:path.join(WEB,'icon.ico'),
