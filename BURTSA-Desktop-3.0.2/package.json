@@ -1,7 +1,7 @@
 {
   "name": "burtsa-portfolio",
   "productName": "BURTSA Portfolio",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "description": "Gestión local de cartera de inversiones",
   "author": "BURTSA Portfolio",
   "license": "GPL-3.0-only",
@@ -28,6 +28,7 @@
       "src/preload.cjs",
       "src/storage.cjs",
       "src/relay.cjs",
+      "src/update-installer.cjs",
       "web/**",
       "package.json",
       "LICENSE"

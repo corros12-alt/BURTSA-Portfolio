@@ -1,6 +1,10 @@
-# BURTSA Portfolio 3.1.2 · Escritorio
+# BURTSA Portfolio 3.1.3 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
+
+## Novedades 3.1.3: actualizador automático de escritorio
+
+En Windows, el botón «Descargar e instalar actualización» descarga el instalador oficial de la release dentro de la app, verifica su huella SHA-256 y lo abre automáticamente, sin buscar el archivo descargado ni hacer doble clic. Windows puede pedir confirmación (SmartScreen/UAC). Antes se guarda y comprueba una copia local de la cartera. La descarga del portable sigue siendo manual.
 
 ## Novedades 3.1.2: posiciones cerradas, borrar posición y menú más fino
 
