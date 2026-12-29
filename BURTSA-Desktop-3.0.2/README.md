@@ -1,6 +1,10 @@
-# BURTSA Portfolio 3.1.1 · Escritorio
+# BURTSA Portfolio 3.1.2 · Escritorio
 
 Aplicación de escritorio basada en Electron. Incluye su propio Chromium y Node.js; no necesita abrir Edge, Chrome ni el sitio web de BURTSA. Conserva la interfaz y el modelo de cartera de 2.18.0.
+
+## Novedades 3.1.2: posiciones cerradas, borrar posición y menú más fino
+
+Nueva sección Posiciones cerradas en el menú lateral, con cada ciclo vendido del todo, su plusvalía o minusvalía realizada, dividendos y rentabilidad, y filtro por ejercicio de cierre. Botón Borrar en cada posición de Mi cartera para eliminar la posición entera con confirmación e instantánea previa en el historial local. Las bandas de Cartera personal y Google Drive conectado solo aparecen en Panel principal (conflicto y solo lectura siempre visibles), el desplegable de lotes ya no lleva encabezado y desaparecen las pestañas Buscar valores y Cotizaciones. En Android, actualizador propio que descarga e instala la APK desde la app verificando su huella.
 
 ## Novedades 3.1.1: ETF, criptomonedas y asistente de conexión con Google
 
