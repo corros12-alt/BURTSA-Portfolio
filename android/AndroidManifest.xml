@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.burtsa.portfolio"
-    android:versionCode="31101"
-    android:versionName="3.1.1-android.1">
+    android:versionCode="31201"
+    android:versionName="3.1.2-android.1">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -10,6 +10,11 @@
     <!-- Price-alert notifications; requested at runtime (Android 13+) only
          when the user turns them on in Configuración, never at install. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- In-app update: download the new APK inside BURTSA and hand it to the
+         system installer, which always asks the user to confirm. Android 8+
+         also requires the per-app "install unknown apps" setting, explained
+         in the update dialog; nothing installs silently. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:label="BURTSA Portfolio"
@@ -37,5 +42,12 @@
                 <data android:scheme="burtsa" android:host="connect" />
             </intent-filter>
         </activity>
+        <!-- Serves only the downloaded update APK from private cache storage
+             to the system installer, via a temporary URI grant. -->
+        <provider
+            android:name=".UpdateFileProvider"
+            android:authorities="com.burtsa.portfolio.updatefiles"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>
