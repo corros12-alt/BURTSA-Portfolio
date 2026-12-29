@@ -1,13 +1,16 @@
 /* Separate update notice: no network requests contain portfolio data or private keys.
-   Desktop downloads the Windows installer/portable; Android downloads the APK
-   through the native bridge and opens the system installer from inside the
-   app, so the user never has to browse GitHub to update. Android always asks
-   the user to confirm the installation: that confirmation is the system's. */
+   Desktop downloads the official Windows installer inside the app, verifies
+   its SHA-256 and opens it automatically (the portable stays a plain
+   download); Android downloads the APK through the native bridge and opens
+   the system installer from inside the app, so the user never has to browse
+   GitHub or double-click a downloaded file to update. Windows and Android
+   may still ask for confirmation: that confirmation is the system's. */
 (function(){
 'use strict';
 const U=window.BurtsaUpdates, $=id=>document.getElementById(id);
 const N=window.BurtsaNative||null;
 const ANDROID=!!(N&&N.platform==='android'&&typeof N.installUpdate==='function');
+const DESKTOP_INSTALL=!!(!ANDROID&&N&&typeof N.installUpdate==='function');
 const PLATFORM=ANDROID?'android':'desktop';
 const CURRENT=ANDROID?(typeof N.versionName==='function'&&N.versionName()?'v'+N.versionName():U.CURRENT_ANDROID):U.CURRENT;
 const HOUR=3600000, PREF='burtsa.'+PLATFORM+'.updates.beta', SNOOZE='burtsa.'+PLATFORM+'.updates.snooze';
@@ -45,6 +48,28 @@ async function installAndroid(){
  }catch(err){message='';error=err?.message||'No se pudo descargar la actualización. Comprueba Internet e inténtalo de nuevo.';}
  finally{installing=false;render();}
 }
+async function installDesktop(){
+ if(installing||!latest?.installer)return;
+ try{U.prepareDownload(prepare);}
+ catch(err){message='';error=err.message||'No se pudo crear una copia previa.';render();return;}
+ installing=true;error='';message='Copia local verificada. Descargando el instalador oficial dentro de BURTSA…';render();
+ try{
+  await N.installUpdate(latest.installer.url,latest.installer.name,latest.installer.digest||'');
+  message='Instalador descargado, verificado y abierto automáticamente. Sigue el asistente de instalación; Windows puede pedirte confirmación (SmartScreen o control de cuentas de usuario) y, si el instalador te pide cerrar BURTSA, ciérrala y continúa. Tus datos se conservan.';
+ }catch(err){message='';error=err?.message||'No se pudo descargar la actualización. Comprueba Internet e inténtalo de nuevo.';}
+ finally{installing=false;render();}
+}
+function desktopActions(){
+ const actions=node('div','','update-actions');
+ if(latest.installer&&DESKTOP_INSTALL){
+  const install=node('button',installing?'Descargando…':'Descargar e instalar actualización','button primary');
+  install.type='button';install.disabled=installing;
+  install.addEventListener('click',installDesktop);
+  actions.append(install);
+ }else if(latest.installer)actions.append(download('Descargar instalador',latest.installer));
+ if(latest.portable)actions.append(download('Descargar portable',latest.portable));
+ return actions;
+}
 function androidActions(){
  const actions=node('div','','update-actions');
  const install=node('button',installing?'Descargando…':needsPermission?'Instalar actualización':'Descargar e instalar actualización','button primary');
@@ -73,8 +98,7 @@ function render(){
   details.append(node('p','Antes de descargar se guardará y comprobará una copia local de la cartera. La APK se descarga dentro de BURTSA y Android te pedirá confirmar la instalación; tus datos se conservan.','muted'),androidActions());
   if(latest.apk?.digest)details.append(node('p',latest.apk.name+' · SHA-256: '+latest.apk.digest,'update-digest muted'));
  }else{
-  const actions=node('div','','update-actions');for(const [label,a] of [['Descargar instalador',latest.installer],['Descargar portable',latest.portable]])if(a)actions.append(download(label,a));
-  details.append(node('p','Antes de descargar se guardará y comprobará una copia local de la cartera. El programa no instalará ejecutables automáticamente.','muted'),actions);
+  details.append(node('p',DESKTOP_INSTALL?'Antes de descargar se guardará y comprobará una copia local de la cartera. BURTSA descargará el instalador oficial, verificará su huella SHA-256 y lo abrirá automáticamente, sin que tengas que buscar el archivo descargado. Windows puede pedirte confirmación (SmartScreen o control de cuentas de usuario) y el instalador puede pedirte cerrar BURTSA.':'Antes de descargar se guardará y comprobará una copia local de la cartera.','muted'),desktopActions());
   for(const a of [latest.installer,latest.portable])if(a?.digest)details.append(node('p',a.name+' · SHA-256: '+a.digest,'update-digest muted'));
  }
  const references=node('div','','update-actions');references.append(link('Ver Release en GitHub',latest.url));if(latest.sums)references.append(link('Descargar SHA-256',latest.sums.url));details.append(references);
