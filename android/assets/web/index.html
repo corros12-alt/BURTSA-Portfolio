@@ -1,24 +1,23 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101722"><title>BURTSA Portfolio — Escritorio V3.1.1</title><link rel="icon" href="/icon.ico?v=3.1.1"><link rel="stylesheet" href="style.css?v=3.1.1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101722"><title>BURTSA Portfolio — Escritorio V3.1.1</title><link rel="icon" href="/icon.ico?v=3.1.2"><link rel="stylesheet" href="style.css?v=3.1.2">
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><img class="brand-logo" src="logo-burtsa.png?v=3.1.1" alt="BURTSA Portfolio" width="1230" height="334"></div>
+  <div class="brand"><img class="brand-logo" src="logo-burtsa.png?v=3.1.2" alt="BURTSA Portfolio" width="1230" height="334"></div>
   <div class="side-label">GESTIÓN DE CARTERA</div>
   <nav aria-label="Menú principal">
     <button class="nav active" data-view="dashboard"><span class="nav-icon">▦</span> Panel principal</button>
     <button class="nav" data-view="portfolio"><span class="nav-icon">◫</span> Mi cartera</button>
     <button class="nav" data-view="returns"><span class="nav-icon">↗</span> Rentabilidad</button>
+    <button class="nav" data-view="closed"><span class="nav-icon">✓</span> Posiciones cerradas</button>
     <button class="nav" data-view="evolution"><span class="nav-icon">⌁</span> Evolución</button>
     <button class="nav" data-view="alerts"><span class="nav-icon">◉</span> Alertas</button>
     <button class="nav" data-view="watchlist"><span class="nav-icon">◎</span> Seguimiento</button>
     <button class="nav" data-view="operations"><span class="nav-icon">≡</span> Operaciones</button>
     <button class="nav" data-view="dividends"><span class="nav-icon">€</span> Dividendos</button>
-    <button class="nav" data-view="markets"><span class="nav-icon">⌕</span> Buscar valores</button>
-    <button class="nav" data-view="quotes"><span class="nav-icon">⌁</span> Cotizaciones</button>
     <button class="nav" data-view="reports"><span class="nav-icon">▤</span> Informes</button>
   </nav>
   <div class="side-label secondary">PREFERENCIAS</div>
@@ -34,13 +33,12 @@
   <section id="dashboard" class="view"></section>
   <section id="portfolio" class="view" hidden></section>
   <section id="returns" class="view" hidden></section>
+  <section id="closed" class="view" hidden></section>
   <section id="evolution" class="view" hidden></section>
   <section id="alerts" class="view" hidden></section>
   <section id="watchlist" class="view" hidden></section>
   <section id="operations" class="view" hidden></section>
   <section id="dividends" class="view" hidden></section>
-  <section id="markets" class="view" hidden></section>
-  <section id="quotes" class="view" hidden></section>
   <section id="reports" class="view" hidden></section>
   <section id="settings" class="view" hidden></section>
 </main>
@@ -51,5 +49,5 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="restoreBackupFile" accept="application/json,.json" hidden>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
-<script src="android-bridge.js?v=3.1.1-android.1"></script><script src="desktop-bridge.js?v=3.1.1"></script><script src="secrets.js?v=3.1.1"></script><script src="notifications.js?v=3.1.1"></script><script src="model.js?v=3.1.1"></script><script src="market.js?v=3.1.1"></script><script src="market-ui.js?v=3.1.1"></script><script src="catalog.js?v=3.1.1"></script><script src="google.js?v=3.1.1"></script><script src="google-ui.js?v=3.1.1"></script><script src="catalog-ui.js?v=3.1.1"></script><script src="fx-ui.js?v=3.1.1"></script><script src="sales-ui.js?v=3.1.1"></script><script src="fiscal.js?v=3.1.1"></script><script src="import.js?v=3.1.1"></script><script src="dividend-auto.js?v=3.1.1"></script><script src="extras-ui.js?v=3.1.1"></script><script src="backup.js?v=3.1.1"></script><script src="qrcode.js?v=3.1.1"></script><script src="backup-ui.js?v=3.1.1"></script><script src="alerts-ui.js?v=3.1.1"></script><script src="splits-ui.js?v=3.1.1"></script><script src="returns.js?v=3.1.1"></script><script src="returns-ui.js?v=3.1.1"></script><script src="simulator.js?v=3.1.1"></script><script src="simulator-ui.js?v=3.1.1"></script><script src="updates.js?v=3.1.1"></script><script src="updates-ui.js?v=3.1.1"></script><script src="setup-wizard.js?v=3.1.1"></script><script src="app.js?v=3.1.1"></script>
+<script src="android-bridge.js?v=3.1.2-android.1"></script><script src="desktop-bridge.js?v=3.1.2"></script><script src="secrets.js?v=3.1.2"></script><script src="notifications.js?v=3.1.2"></script><script src="model.js?v=3.1.2"></script><script src="market.js?v=3.1.2"></script><script src="market-ui.js?v=3.1.2"></script><script src="catalog.js?v=3.1.2"></script><script src="google.js?v=3.1.2"></script><script src="google-ui.js?v=3.1.2"></script><script src="catalog-ui.js?v=3.1.2"></script><script src="fx-ui.js?v=3.1.2"></script><script src="sales-ui.js?v=3.1.2"></script><script src="fiscal.js?v=3.1.2"></script><script src="import.js?v=3.1.2"></script><script src="dividend-auto.js?v=3.1.2"></script><script src="extras-ui.js?v=3.1.2"></script><script src="backup.js?v=3.1.2"></script><script src="qrcode.js?v=3.1.2"></script><script src="backup-ui.js?v=3.1.2"></script><script src="alerts-ui.js?v=3.1.2"></script><script src="splits-ui.js?v=3.1.2"></script><script src="returns.js?v=3.1.2"></script><script src="returns-ui.js?v=3.1.2"></script><script src="simulator.js?v=3.1.2"></script><script src="simulator-ui.js?v=3.1.2"></script><script src="updates.js?v=3.1.2"></script><script src="updates-ui.js?v=3.1.2"></script><script src="setup-wizard.js?v=3.1.2"></script><script src="app.js?v=3.1.2"></script>
 </body></html>

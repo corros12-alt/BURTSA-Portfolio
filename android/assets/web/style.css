@@ -16,8 +16,6 @@
 .positions-table>tbody>.position-lot-row[hidden]{display:none}
 .positions-table>tbody>.position-lot-row>td{padding:0 18px 16px 44px;background:#111b28;border-bottom:1px solid var(--line);text-align:left}
 .lot-panel{white-space:normal;border-left:2px solid #507a8e;border-bottom:1px solid var(--line);padding:12px 0 0 12px}
-.lot-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;color:var(--text)}
-.lot-heading strong{font-size:14px}.lot-heading span{color:var(--muted);font-size:12px}
 .lot-table{white-space:nowrap;table-layout:auto;font-size:13px;border:1px solid var(--line);background:#15202e}
 .lot-table thead{background:#1b2b3c}.lot-table th,.lot-table td{padding:9px 12px;text-align:right;font-size:13px}.lot-table th.left,.lot-table td.left{text-align:left}
 .lot-table tfoot th,.lot-table tfoot td{background:#1b3540;border-top:1px solid #40646e;font-weight:700;color:var(--text)}
@@ -143,3 +141,6 @@
 .pair-qr{display:flex;justify-content:center;margin:16px 0}.pair-qr svg{background:#fff;padding:8px;border-radius:12px;max-width:100%;height:auto}
 
 .wiz-progress{display:flex;gap:6px;margin:10px 0 14px}.wiz-progress span{flex:1;height:5px;border-radius:3px;background:var(--border,#344252)}.wiz-progress span.on{background:var(--accent,#2e9e6b)}
+
+/* Posiciones cerradas: wide history table scrolls instead of squeezing. */
+.closed-table{min-width:1020px}
