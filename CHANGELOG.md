@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 3.1.5
+
+- Alertas y Seguimiento unidas en una sola opción del menú lateral, **Seguimiento**: arriba los valores vigilados con su precio, objetivo, estado y aviso en la misma fila, y debajo **Alertas de mi cartera** con las alertas de las posiciones abiertas, incluidas las que quedaron sin posición abierta. Crear, editar, pausar, reactivar y eliminar alertas se hace desde Seguimiento sin salir de la vista; el resumen del panel principal pasa a llamarse «Seguimiento y alertas» y al pulsar una notificación del sistema se abre Seguimiento. La entrada Alertas del menú desaparece sin perder ninguna acción.
+- Edición de Android 3.1.5 con la misma interfaz.
+- 49 suites de pruebas automatizadas superadas.
+
 ## 3.1.4
 
 - Configuración ordenada con un menú superior: al entrar en Configuración aparecen arriba las secciones Cotizaciones, Conectar Google, Copias y Drive, Notificaciones de alertas, Datos y privacidad y Versión. Al pulsar una opción solo se ve esa sección, con la activa marcada, y Notificaciones de alertas queda a un clic. No se pierde ninguna opción ni ningún formulario a medio rellenar; en el móvil el menú se desplaza en horizontal.

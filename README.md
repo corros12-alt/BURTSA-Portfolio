@@ -7,7 +7,7 @@
   <p>Gestor personal de acciones, ETF y otros productos cotizados. Registra tus operaciones, sigue los precios de mercado y conoce la rentabilidad de tus inversiones desde un único lugar.</p>
 
   <p>
-    <a href="https://github.com/corros12-alt/BURTSA-Portfolio/releases/tag/v3.1.4-desktop.1"><img alt="Versión 3.1.4" src="https://img.shields.io/badge/versi%C3%B3n-3.1.4-10b981"></a>
+    <a href="https://github.com/corros12-alt/BURTSA-Portfolio/releases/tag/v3.1.5-desktop.1"><img alt="Versión 3.1.5" src="https://img.shields.io/badge/versi%C3%B3n-3.1.5-10b981"></a>
     <img alt="Windows 10 y 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4">
     <a href="LICENSE"><img alt="Licencia GPL-3.0" src="https://img.shields.io/badge/licencia-GPL--3.0-blue"></a>
     <img alt="Idioma español" src="https://img.shields.io/badge/idioma-espa%C3%B1ol-64748b">
@@ -26,24 +26,24 @@
 
 ## Descargas
 
-**BURTSA Portfolio 3.1.4 — edición de escritorio**  
+**BURTSA Portfolio 3.1.5 — edición de escritorio**  
 Aplicación de escritorio independiente basada en Electron: incluye su propio Chromium y Node.js, sin necesidad de abrir Edge, Chrome ni el sitio web de BURTSA. Para Windows 10 y 11 de 64 bits. No requiere instalar Node.js.
 
-Novedades de la 3.1.4:
+Novedades de la 3.1.5:
 
-- **Configuración ordenada con menú superior**: al entrar en Configuración aparecen arriba las secciones **Cotizaciones**, **Conectar Google**, **Copias y Drive**, **Notificaciones de alertas**, **Datos y privacidad** y **Versión**. Al pulsar una opción solo se ve esa sección, con la activa marcada, y Notificaciones de alertas queda a un clic. No se pierde ninguna opción.
-- Se mantienen el actualizador automático de escritorio, el actualizador propio de Android, Posiciones cerradas, el botón Borrar posición entera, la interfaz más fina sin las pestañas Buscar valores y Cotizaciones, el catálogo ampliado de ETF, las 18 criptomonedas, el asistente de conexión con Google, el historial de copias locales, las claves cifradas, las notificaciones de alertas, el catálogo español completo (227 valores), la protección de conflictos entre PC y móvil, la actualización automática de cotizaciones, el resultado en euros y el emparejamiento con QR.
-- Probada en Windows y con 48 suites de pruebas automatizadas superadas.
+- **Alertas y Seguimiento unidas**: el menú lateral tiene una sola opción, **Seguimiento**. Arriba están tus valores vigilados con su precio y su alerta en la misma fila, y debajo **Alertas de mi cartera** con las alertas de tus posiciones abiertas. Crear, editar, pausar, reactivar y eliminar alertas se hace sin salir de ahí, y al pulsar una notificación del sistema se abre Seguimiento, donde están las alertas. No se pierde ninguna acción.
+- Se mantienen la Configuración ordenada con menú superior, el actualizador automático de escritorio, el actualizador propio de Android, Posiciones cerradas, el botón Borrar posición entera, la interfaz más fina sin las pestañas Buscar valores y Cotizaciones, el catálogo ampliado de ETF, las 18 criptomonedas, el asistente de conexión con Google, el historial de copias locales, las claves cifradas, las notificaciones de alertas, el catálogo español completo (227 valores), la protección de conflictos entre PC y móvil, la actualización automática de cotizaciones, el resultado en euros y el emparejamiento con QR.
+- Probada en Windows y con 49 suites de pruebas automatizadas superadas.
 
 | Edición | Descripción | Descarga |
 |---|---|---|
-| 🖥️ **Instalador** | Instala BURTSA en tu equipo y crea un acceso directo en el menú Inicio. | **[Descargar EXE](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.4-desktop.1/BURTSA-Setup-3.1.4-Windows-x64.exe)** |
-| 📦 **Portable** | Sin instalación: descomprime el archivo 7z en una carpeta y ejecuta BURTSA.exe. | **[Descargar portable 7z](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.4-desktop.1/BURTSA-Portable-3.1.4-Windows-x64.7z)** |
-| 💻 Código fuente de escritorio | Para consultar, modificar o compilar el proyecto. | [Código fuente ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.4-desktop.1/BURTSA-Desktop-3.1.4-Codigo.zip) |
-| 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.4-desktop.1/Manual-BURTSA-3.1.4.txt) |
-| ☁️ Apps Script de copias V3 | Código del proyecto de copias de seguridad de Google Drive. | [BURTSA-AppsScript-Copias-V3.gs](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.4-desktop.1/BURTSA-AppsScript-Copias-V3.gs) |
-| 🔐 Integridad | Huellas SHA-256 de los archivos de la release. | [SHA256SUMS](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.4-desktop.1/SHA256SUMS-BURTSA-3.1.4.txt) |
-| 📱 **Android** | Aplicación para Android 8.0 o superior, con la misma interfaz 3.1.4. Instalación manual, fuera de Google Play. | **[Descargar APK](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.4-android.1/BURTSA-Portfolio-3.1.4-android.apk)** |
+| 🖥️ **Instalador** | Instala BURTSA en tu equipo y crea un acceso directo en el menú Inicio. | **[Descargar EXE](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.5-desktop.1/BURTSA-Setup-3.1.5-Windows-x64.exe)** |
+| 📦 **Portable** | Sin instalación: descomprime el archivo 7z en una carpeta y ejecuta BURTSA.exe. | **[Descargar portable 7z](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.5-desktop.1/BURTSA-Portable-3.1.5-Windows-x64.7z)** |
+| 💻 Código fuente de escritorio | Para consultar, modificar o compilar el proyecto. | [Código fuente ZIP](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.5-desktop.1/BURTSA-Desktop-3.1.5-Codigo.zip) |
+| 📖 Manual de usuario | Instalación, configuración, copias y publicación. | [Manual](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.5-desktop.1/Manual-BURTSA-3.1.5.txt) |
+| ☁️ Apps Script de copias V3 | Código del proyecto de copias de seguridad de Google Drive. | [BURTSA-AppsScript-Copias-V3.gs](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.5-desktop.1/BURTSA-AppsScript-Copias-V3.gs) |
+| 🔐 Integridad | Huellas SHA-256 de los archivos de la release. | [SHA256SUMS](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.5-desktop.1/SHA256SUMS-BURTSA-3.1.5.txt) |
+| 📱 **Android** | Aplicación para Android 8.0 o superior, con la misma interfaz 3.1.5. Instalación manual, fuera de Google Play. | **[Descargar APK](https://github.com/corros12-alt/BURTSA-Portfolio/releases/download/v3.1.5-android.1/BURTSA-Portfolio-3.1.5-android.apk)** |
 
 **[Ver todas las versiones publicadas →](https://github.com/corros12-alt/BURTSA-Portfolio/releases)**
 
@@ -52,7 +52,7 @@ Novedades de la 3.1.4:
 
 ### Android: instalación y puesta en marcha
 
-La edición de Android (`3.1.4-android.1`) requiere Android 8.0 o superior, pide permiso de Internet, el de notificaciones solo si activas las alertas de precio y el de instalar aplicaciones para su propio actualizador; se instala manualmente, porque no está publicada en Google Play.
+La edición de Android (`3.1.5-android.1`) requiere Android 8.0 o superior, pide permiso de Internet, el de notificaciones solo si activas las alertas de precio y el de instalar aplicaciones para su propio actualizador; se instala manualmente, porque no está publicada en Google Play.
 
 1. Descarga la APK desde la tabla anterior, directamente en el móvil o pasándola desde el PC.
 2. Ábrela. Android pedirá permitir «instalar aplicaciones desconocidas» para la app desde la que la abras (Archivos, Chrome…): actívalo solo para esa app.
@@ -96,7 +96,7 @@ Es un gestor de seguimiento y registro, **no un bróker**. No realiza órdenes d
 **Instalador:** descarga el EXE de la sección anterior y sigue el asistente de instalación.
 
 
-BURTSA 3.1.4 es una aplicación de escritorio independiente basada en Electron: se abre en su propia ventana, sin necesidad de Edge, Chrome ni ningún navegador.
+BURTSA 3.1.5 es una aplicación de escritorio independiente basada en Electron: se abre en su propia ventana, sin necesidad de Edge, Chrome ni ningún navegador.
 
 ### 2. Protege tu cartera con Google Drive
 
