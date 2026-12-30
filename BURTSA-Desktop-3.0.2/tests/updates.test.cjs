@@ -6,7 +6,7 @@ function release(tag,{prerelease=true,draft=false,assetType='installer',url=null
  return {tag_name:tag,prerelease,draft,body:'<script>not executable</script>',published_at:'2026-12-18T18:00:00Z',assets:[{name,state:'uploaded',size:1000,browser_download_url:url||U.BASE+'/download/'+tag+'/'+name,digest:'sha256:'+'a'.repeat(64)}]};
 }
 (async()=>{
- assert.equal(U.CURRENT,'v3.1.4-desktop.1');
+ assert.equal(U.CURRENT,'v3.1.5-desktop.1');
  assert.equal(U.newest([release(U.CURRENT)],true,'v2.17.0-desktop.1').tag,U.CURRENT);
  assert.equal(U.compare('v2.18.0-desktop.10','v2.18.0-desktop.2'),1);
  assert.equal(U.compare('v2.18.0','v2.18.0-desktop.1'),1);
@@ -16,13 +16,13 @@ function release(tag,{prerelease=true,draft=false,assetType='installer',url=null
  assert.equal(U.newest([release('v2.16.2-desktop.1'),release('v2.17.0-desktop.1'),release(U.CURRENT),release('v3.1.1',{assetType:'web'})]),null);
  assert.equal(U.newest([release('v3.1.1-desktop.1',{draft:true})]),null);
  assert.equal(U.newest([release('v3.1.1-desktop.1',{url:'https://evil.invalid/foo'})]),null);
- const beta=release('v3.2.0-desktop.1'),stable=release('v3.1.5',{prerelease:false,assetType:'portable'});
+ const beta=release('v3.2.0-desktop.1'),stable=release('v3.1.6',{prerelease:false,assetType:'portable'});
  assert.equal(U.newest([stable,beta]).tag,beta.tag_name);
  assert.equal(U.newest([beta,stable],false).tag,stable.tag_name);
  const selected=U.newest([beta]);
  assert.equal(selected.installer.digest,'a'.repeat(64));assert.equal(selected.notes,beta.body);
  assert.equal(selected.installer.url,beta.assets[0].browser_download_url);
- assert.equal(U.newest([stable]).portable.name,'BURTSA-Portable-3.1.5-Windows-x64.zip');
+ assert.equal(U.newest([stable]).portable.name,'BURTSA-Portable-3.1.6-Windows-x64.zip');
  assert.throws(()=>U.newest({error:'rate limited'}));
  assert.throws(()=>U.prepareDownload(()=>false));
  assert.throws(()=>U.prepareDownload(()=>{throw Error('writing failed');}),/writing failed/);
@@ -35,10 +35,10 @@ function release(tag,{prerelease=true,draft=false,assetType='installer',url=null
  const invalid=release('v3.2.0-desktop.1');invalid.assets[0].state='new';assert.equal(U.newest([invalid]),null);
  // Android: only -android. releases with the exact APK asset are offered;
  // Windows releases (bare or -desktop.) are never offered on the phone.
- assert.equal(U.CURRENT_ANDROID,'v3.1.4-android.1');
+ assert.equal(U.CURRENT_ANDROID,'v3.1.5-android.1');
  const apkRelease=(tag,opts={})=>{const number=tag.slice(1).split('-')[0];const name='BURTSA-Portfolio-'+number+'-android.apk';return {tag_name:tag,prerelease:true,draft:false,body:'novedades',published_at:'2026-12-29T10:00:00Z',assets:[{name,state:'uploaded',size:900000,browser_download_url:opts.url||U.BASE+'/download/'+tag+'/'+name,digest:'sha256:'+'b'.repeat(64)}]};};
  const androidNew=apkRelease('v3.2.0-android.1');
- const picked=U.newest([release('v3.3.0-desktop.1'),release('v3.3.0'),androidNew,apkRelease('v3.1.4-android.1')],true,U.CURRENT_ANDROID,'android');
+ const picked=U.newest([release('v3.3.0-desktop.1'),release('v3.3.0'),androidNew,apkRelease('v3.1.5-android.1')],true,U.CURRENT_ANDROID,'android');
  assert.equal(picked.tag,'v3.2.0-android.1');assert.equal(picked.platform,'android');
  assert.equal(picked.apk.name,'BURTSA-Portfolio-3.2.0-android.apk');
  assert.equal(picked.apk.url,androidNew.assets[0].browser_download_url);

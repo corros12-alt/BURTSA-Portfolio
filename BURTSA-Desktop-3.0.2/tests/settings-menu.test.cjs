@@ -71,7 +71,7 @@ for(const id of sectionIds){
 }
 for(const card of ['Fuente de cotizaciones','Conectar Google Finance','EODHD · respaldo de Google Finance',
  'Moneda y mercado','Asistente de conexión con Google','Copias de seguridad automáticas',
- 'Notificaciones de alertas','Datos y privacidad','Modo de trabajo','Versión 3.1.4',
+ 'Notificaciones de alertas','Datos y privacidad','Modo de trabajo','Versión 3.1.5',
  'Descargar copia JSON','Importar copia JSON','Importar Excel / CSV','Abrir carpeta de datos',
  'Cerrar BURTSA','Vaciar cartera personal','Buscar actualizaciones','id="notifyToggle"',
  'id="googleForm"','id="marketSettingsForm"','id="backupCard"'])

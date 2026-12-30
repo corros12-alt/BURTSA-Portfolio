@@ -25,7 +25,7 @@ const window={
  fetch:async()=>new Response(JSON.stringify(releases),{headers:{'X-Burtsa-Status':'200'}}),
  BurtsaNative:{
   platform:'android',
-  versionName:()=>'3.1.4-android.1',
+  versionName:()=>'3.1.5-android.1',
   installUpdate:async(url,name,digest)=>{installs.push({url,name,digest});return installs.length===1?'needs-permission':'installing';},
   openInstallSettings:()=>{settingsOpened++;},
  },
@@ -43,7 +43,7 @@ assert.ok(window.BurtsaUpdateUI,'update UI exposed');
 const findButtons=()=>{const out=[];const walk=n=>{for(const c of n.children||[]){if(c.tagName==='button')out.push(c);walk(c);}};walk(ids.updateDetails);return out;};
 (async()=>{
  window.BurtsaUpdateUI.start({prepare:()=>{prepared++;return true;}});
- assert.equal(ids.updateInstalled.textContent,'3.1.4-android.1');
+ assert.equal(ids.updateInstalled.textContent,'3.1.5-android.1');
  await pendingTimer();
  // The newer Windows release is ignored; the Android one is offered.
  assert.equal(ids.updateBanner.hidden,false);
