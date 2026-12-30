@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 3.1.4
+
+- Configuración ordenada con un menú superior: al entrar en Configuración aparecen arriba las secciones Cotizaciones, Conectar Google, Copias y Drive, Notificaciones de alertas, Datos y privacidad y Versión. Al pulsar una opción solo se ve esa sección, con la activa marcada, y Notificaciones de alertas queda a un clic. No se pierde ninguna opción ni ningún formulario a medio rellenar; en el móvil el menú se desplaza en horizontal.
+- Edición de Android 3.1.4 con la misma interfaz.
+- 48 suites de pruebas automatizadas superadas.
+
 ## 3.1.3
 
 - Actualizador automático en escritorio: el botón «Descargar e instalar actualización» descarga el instalador oficial de la release dentro de la app, verifica su huella SHA-256 contra el digest de GitHub si existe (si no coincide, descarta la descarga) y lo abre automáticamente, sin buscar el archivo descargado ni hacer doble clic. Windows puede pedir confirmación (SmartScreen/UAC) y cerrar BURTSA si el instalador lo pide. Antes se guarda y comprueba una copia local de la cartera, como hasta ahora. La descarga del portable sigue siendo manual.
