@@ -5,7 +5,7 @@
 (function(root){
 'use strict';
 const REPO='corros12-alt/BURTSA-Portfolio', BASE='https://github.com/'+REPO+'/releases', API='https://api.github.com/repos/'+REPO+'/releases?per_page=30';
-const CURRENT='v3.1.4-desktop.1', CURRENT_ANDROID='v3.1.4-android.1';
+const CURRENT='v3.1.5-desktop.1', CURRENT_ANDROID='v3.1.5-android.1';
 function version(tag,platform){
  if(typeof tag!=='string')return null;
  const m=/^v(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:-(desktop|android)\.([1-9]\d{0,5}))?$/.exec(tag);
