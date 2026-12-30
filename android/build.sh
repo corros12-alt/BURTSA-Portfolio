@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds BURTSA-Portfolio-3.1.3-android.apk without Gradle:
+# Builds BURTSA-Portfolio-3.1.4-android.apk without Gradle:
 # aapt2 (resources+manifest) -> javac -> d8 (dex) -> zipalign -> apksigner.
 #
 # Toolchain locations can be overridden:
@@ -15,7 +15,7 @@ export JAVA_HOME ANDROID_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
 BT="$ANDROID_HOME/build-tools/34.0.0"
 ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
-OUT_APK="${1:-../BURTSA-Portfolio-3.1.3-android.apk}"
+OUT_APK="${1:-../BURTSA-Portfolio-3.1.4-android.apk}"
 
 for f in "$JAVA_HOME/bin/javac" "$BT/aapt2" "$BT/d8" "$BT/zipalign" "$BT/apksigner" "$ANDROID_JAR"; do
   [ -e "$f" ] || { echo "Falta: $f" >&2; exit 1; }
