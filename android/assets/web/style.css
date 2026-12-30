@@ -144,3 +144,13 @@
 
 /* Posiciones cerradas: wide history table scrolls instead of squeezing. */
 .closed-table{min-width:1020px}
+
+/* Configuración: menú superior de secciones, fijo bajo la barra superior y
+   con desplazamiento horizontal en pantallas estrechas (móvil). */
+.settings-menu{position:sticky;top:73px;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:10px 2px 14px;margin:-10px 0 10px;background:var(--bg);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.settings-tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:9px 15px;font-weight:650;font-size:14px;white-space:nowrap}
+.settings-tab:hover{color:var(--text);border-color:var(--muted)}
+.settings-tab.active{background:var(--accent);border-color:var(--accent);color:#082825}
+.settings-section[hidden]{display:none!important}
+.settings-section .settings-card:only-child{grid-column:1/-1}
+@media(max-width:720px){.settings-menu{top:63px;padding-bottom:10px}.settings-tab{padding:8px 12px;font-size:13px}}
